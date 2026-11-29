@@ -1989,3 +1989,188 @@ Isinya sama persis, cuma barisnya ditukar, hasilnya beda.
 
 - Jalankan percobaan pytest: satu file berisi `periksa_angka()` dengan `assert 1 == 2` dan `test_angka()` dengan `assert 1 == 1`, lalu ganti nama yang pertama jadi `test_periksa` dan bandingkan hasilnya.
 - Lanjut Lecture 9 dari **menit 1:05**.
+
+---
+
+## Hari 9 – 29 November 2026
+
+Hari Minggu. Pagi kuis dan pemanasan, lalu lanjut Lecture 9 dari menit 1:05 sampai sekitar **menit 1:10** — selesai argparse, masuk **unpacking**. Sorenya Murojaah 11 (dicatat terpisah di `murojaah.md`).
+
+### Kuis Harian #30
+
+Giliran Hari ke-3 (Week 2 dan Week 6). Yang salah cuma **nomor 8**, soal kebalikan: kata Inggris untuk "dipaksakan".
+
+Jawabannya **enforced**, dan kaitnya mekanis karena kata itu ada isinya:
+
+```
+en + FORCE    memberi kekuatan di belakang sebuah aturan
+```
+
+Yang paling gampang diingat: **law enforcement** = penegakan hukum. Polisi itu yang *enforce*; aturan tanpa polisi cuma tulisan. Dan itu persis maksud David soal `_balance`: *not enforced by Python* — ada rambunya, tidak ada polisinya.
+
+Bedanya dengan tiga pilihan lain, semuanya soal mendesak tapi pelakunya beda:
+
+```
+enforced    ATURANNYA yang ditegakkan
+insisted    ORANGNYA yang bersikeras
+demanded    ORANGNYA yang menuntut
+```
+
+### Pemanasan murojaah
+
+Kali ini yang diminta **buktinya**, bukan jawabannya, karena kemarin tiga jawaban saya benar tapi buktinya meleset. Hasilnya: nomor 3 dan 4 benar, nomor 1 hampir, nomor 2 dan 5 masih perlu dibetulkan.
+
+**Nomor 1.** Saya lupa satu bagian: `n` itu **namanya**, bukan datanya.
+
+```
+Namespace(n=1)   lembar absennya
+n                nama yang tercatat
+1                isinya
+```
+
+**Nomor 2.** Saya bilang atributnya menempel ke **variabel**. Salah — menempelnya ke **objek**. Dibuktikan sendiri:
+
+```python
+kosong = argparse.Namespace()
+kosong.n = 3
+
+a = kosong
+a.n = 99
+
+print(kosong.n)
+```
+
+Keluarnya **99**, bukan 3. Kalau atributnya menempel ke variabel, `kosong` dan `a` masing-masing punya lembarannya sendiri dan `kosong.n` harusnya tetap 3. Ternyata tersentuh, berarti lembarannya cuma satu dan letaknya di objeknya.
+
+```
+kosong ──┐
+         ├──► Namespace(n=99)    satu objek, dua nama panggilan
+a      ──┘
+```
+
+Ini temuan lama 8 November waktu `a = Student()` lalu `b = a`.
+
+Bukti kedua yang saya sebut juga bukan percobaan, cuma pengamatan bentuk kode. Percobaan yang benar sudah saya jalankan 24 November: `b.MEOWS = 10` lalu `a.MEOWS` tetap 3 dan `Cat.MEOWS` tetap 3 — dua angka yang tidak berubah itu buktinya.
+
+**Nomor 5.** Saya bilang lagi argparse "nggak tahu" di positional. Ini ketiga kalinya kata itu muncul dan harus dibuang: **argparse tidak pernah bingung**, kata pertama masuk ke yang didaftarkan pertama, selalu.
+
+Dan intinya justru belum saya jawab — kalau user salah urut, programnya **jalan mulus tanpa satu pun error**, cuma isinya tertukar.
+
+```
+mesinnya    pasti dan patuh
+manusianya  yang bisa salah urut, dan tidak ada yang menegur
+```
+
+---
+
+## Flag -h ternyata dipasang argparse sendiri
+
+Saya perhatikan di `--help` ada `-h` padahal saya tidak pernah mendaftarkannya. Dibuktikan dengan mematikannya:
+
+```python
+parser = argparse.ArgumentParser(add_help=False, description="Meow like a cat")
+```
+
+Hasilnya `python train.py --help` jadi `unrecognized arguments: --help` — error yang **sama persis** dengan `-x 3` yang saya coba hari pertama argparse.
+
+Jadi `-h` itu bukan sesuatu yang istimewa. Dia bendera biasa, cuma argparse yang mendaftarkannya otomatis. Begitu disuruh jangan, dia sama asingnya dengan bendera karangan apa pun.
+
+## Kurung siku di baris usage
+
+```
+usage: meows.py [-h] [-n N]
+                 ^^^^  ^^^^^
+                 kurung siku = boleh tidak ditulis
+```
+
+**Kurung siku di dokumentasi artinya opsional.** Ini konvensi umum, bukan cuma milik argparse. Kalau ada positional yang wajib, dia muncul TANPA kurung siku — jadi cuma dari baris `usage` saya sudah bisa membedakan mana yang wajib dan mana yang boleh dilewat.
+
+## Penutup segmen argparse
+
+Kalimat David di menit 1:09 merangkum seluruh gunanya, dan dua istilahnya berpasangan:
+
+```
+commodity stuff   barang pasaran, yang SEMUA program akhirnya butuh
+juicy part        bagian berisi, yang khas punya programmu sendiri
+```
+
+Memeriksa `len(sys.argv)`, menolak bendera asing, mencetak `usage` — semua program terminal butuh itu dan tidak ada satu pun yang khas. Yang khas itu apa yang program saya kerjakan sesudahnya.
+
+---
+
+## Unpacking
+
+Materi baru, tapi ternyata saya sudah dua kali menabraknya tanpa tahu namanya:
+
+```
+17 Nov   Seasons        not enough values to unpack
+22 Nov   Murojaah 10    too many values to unpack
+```
+
+Aturan yang saya simpulkan sendiri waktu itu — jumlah penampung harus sama persis dengan jumlah potongan — itu memang aturan unpacking.
+
+Salah paham saya: saya kira unpacking harus ada `split`-nya. Ternyata tidak. Itu dua pekerjaan terpisah yang selama ini selalu saya lihat bersamaan dalam satu baris:
+
+```
+split()      MEMOTONG, hasilnya satu list
+a, b = ...   MEMBAGIKAN isinya ke beberapa penampung
+```
+
+`split` cuma salah satu cara menghasilkan benda yang dibongkar. Yang dibongkar bisa list, tuple, atau string langsung.
+
+Percobaan saya:
+
+```python
+x, y, z = "abc"
+print(x, y, z)        # a b c
+
+a, b = 1, 2
+a, b = b, a
+print(a, b)           # 2 1
+```
+
+String ikut terbongkar per huruf tanpa `split` sama sekali.
+
+### Kenapa tukar nilai bisa tanpa variabel cadangan
+
+```
+a, b = b, a
+
+langkah 1   sisi KANAN dihitung dulu sampai selesai   ->  (2, 1)
+langkah 2   baru hasilnya dibongkar ke sisi kiri      ->  a=2, b=1
+```
+
+Karena sisi kanan diselesaikan **sebelum** satu pun penampung disentuh, nilai lama `a` masih utuh waktu dibaca. Di bahasa yang tidak punya unpacking, menukar dua nilai butuh tiga baris dengan variabel cadangan.
+
+Dan satu hal yang hampir terlewat: `b, a` di sisi kanan itu **tuple**, padahal tidak ada kurungnya sama sekali. Catatan saya sejak Murojaah 1 berlaku lagi — yang membuat tuple itu komanya, bukan kurungnya.
+
+Saya juga baru sadar sudah memakai unpacking sejak Week 6 tanpa tahu namanya:
+
+```python
+for key, value in d.items():
+```
+
+Dua nama di sebelah kiri `in` itu unpacking, tiap putaran pasangannya dibongkar jadi dua.
+
+## Kosakata
+
+| Kata/frasa | Arti dalam konteks |
+|---|---|
+| granted | memang sih, harus diakui. Dari to grant, mengabulkan |
+| juicy | berair, banyak sarinya. Kiasannya bagian yang paling berisi |
+| commodity | barang pasaran, yang semua orang butuh dan sudah ada jadinya |
+| outsourcing | menyerahkan pekerjaan ke pihak lain |
+| unpacking | membongkar isi wadah ke beberapa variabel sekaligus |
+| sophisticated | makin rumit, makin canggih |
+
+Catatan keluarga kata: `granted`, `to be fair`, dan `albeit` itu **kata pengakuan** — mengakui sisi lain dulu sebelum melanjutkan argumen. Beda dari keluarga pelunak (`tend to`, `rule of thumb`, `generally speaking`) yang gunanya memberi ruang pengecualian.
+
+## Yang mau dicoba
+
+- Jalankan percobaan pytest: satu file berisi `periksa_angka()` dengan `assert 1 == 2` dan `test_angka()` dengan `assert 1 == 1`, lalu ganti nama yang pertama jadi `test_periksa` dan bandingkan hasilnya.
+- Hapus `type=int`, lalu jalankan `python train.py -n 3`. Lihat `range` meledak di mana.
+- Jalankan `a, b = [1, 2, 3]` dan `date(1998)` terpisah, catat nama errornya masing-masing. Patokan: salah jumlah saat **memanggil function** jadi `TypeError`, salah jumlah saat **unpacking** jadi `ValueError`.
+- Bandingkan `help(str.strip)` di terminal dengan halaman `str.strip` di docs.python.org, buktikan sumbernya sama.
+- Lanjut Lecture 9 dari **menit 1:10**.
+- Pasang `pip install mypy` lalu jalankan pada salah satu file lama, lihat apa yang diadukan.
+- Tambahkan docstring ke satu function lama saya, lalu cek dengan `help()`.

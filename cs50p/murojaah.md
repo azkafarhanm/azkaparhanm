@@ -16,6 +16,7 @@ Jadwal: setiap Minggu jam 05.20.
 | 8 | Fuel Gauge (Pset 3) | 8 Nov | 60 menit | check50 15/15 |
 | 9 | Einstein (Pset 0) | 15 Nov | 60 menit | check50 4/4 |
 | 10 | File Extensions (Pset 1) | 22 Nov | 90 menit | check50 14/14 |
+| 11 | Bank (Pset 1) | 29 Nov | 20 menit | check50 7/7 |
 
 ---
 
@@ -609,3 +610,45 @@ Tiga perbaikan: cabang gif dan png dipecah jadi dua (hasilnya memang beda) sehin
 - Menyatukan cabang dinilai dari HASILNYA, bukan dari kemiripan kodenya.
 - Memakai nama yang sama untuk string lalu untuk list (`file_name = file_name.split(".")`) bikin pembaca harus menelusuri ke atas untuk tahu isinya apa sekarang. Lebih baik nama baru.
 - Murojaah tidak selalu menghasilkan versi yang lebih baik. Alat baru bikin gatal ingin dipakai, dan kali ini terpakai di tempat yang tidak membutuhkannya. Tapi sekarang saya tahu KENAPA bentuk yang lama itu yang dipilih.
+
+---
+
+## Murojaah 11: Bank, ditulis ulang dari layar kosong (29 November 2026)
+
+Waktu mengerjakan: 20 menit
+Hasil: check50 hijau semua (7/7)
+
+Murojaah tercepat sejauh ini, dan yang pertama hasilnya **sama persis dengan versi lama** — tidak ada satu karakter pun yang beda. Sebabnya soalnya memang kecil dan cuma punya satu bentuk yang wajar; tidak ada alat baru yang gatal ingin dipakai seperti di Murojaah 10.
+
+### Urutan cabang yang menyelamatkan
+
+Yang baru saya sadari justru setelah selesai, waktu membandingkan dua versi:
+
+```
+if   startswith("hello")    ditangkap duluan
+elif startswith("h")        baru sisanya
+```
+
+Kalau dua baris itu ditukar, kata `hello` akan tertangkap `h` lebih dulu dan keluar `$20`. Programnya jalan mulus, tidak ada error sama sekali, jawabannya saja yang salah.
+
+Ini tema lama saya 5 November waktu merapikan regex: **alternatif terpanjang ditaruh di depan.** Waktu itu bentuknya `|` di dalam pola, sekarang bentuknya `if` dan `elif`. Satu aturan, dua tempat berbeda.
+
+### Kode lama hampir hilang
+
+Selesai murojaah saya sadar `bank/bank.py` yang lama ternyata ikut tertimpa, isinya tinggal satu baris. Dua tempat untuk mencarinya, dan dua-duanya berhasil:
+
+```
+Timeline di VS Code   panel di bawah Explorer, isinya riwayat penyimpanan lokal
+Repo me50 di GitHub   github.com/me50/<username>/tree/<slug soal>
+```
+
+Timeline langsung ketemu, versi lamanya muncul sebagai baris merah di tampilan diff dan tinggal disalin.
+
+Yang baru saya tahu: **tiap soal yang pernah di-submit punya branch sendiri** di repo `me50`, namanya persis slug yang saya ketik waktu check50. Jadi semua Pset 0 sampai 8 masih utuh di sana, satu branch satu soal — itu cadangan yang lebih aman daripada Timeline, karena Timeline hilang kalau Codespace dibuat ulang.
+
+### Yang saya pelajari
+
+- Murojaah yang hasilnya identik dengan versi lama bukan berarti sia-sia; artinya bentuk itu memang satu-satunya yang wajar untuk soal sekecil ini.
+- Urutan `if` dan `elif` itu bagian dari kebenaran program, bukan sekadar selera. Yang lebih khusus harus diperiksa lebih dulu.
+- Kode yang sudah di-submit tersimpan di repo `me50`, satu branch per soal.
+- Panel Timeline di VS Code menyimpan riwayat lokal, berguna untuk file yang tertimpa.
