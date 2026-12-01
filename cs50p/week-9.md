@@ -2182,6 +2182,15 @@ Catatan keluarga kata: `granted`, `to be fair`, dan `albeit` itu **kata pengakua
 
 Lanjut Lecture 9: bagian `map`, `str.upper`, lalu mulai masuk ke **list comprehension**. Sambil menonton, saya mencatat beberapa kata Inggris yang dipakai David.
 
+### Pemanasan: ceritakan ulang `map`
+
+Sebelum masuk ke catatan utama, saya mengulang cara kerja contoh `map` dengan kata-kata sendiri:
+
+- `angka` adalah sumber data; nilainya diambil satu per satu untuk diberikan ke parameter `x`.
+- Fungsi `lambda x: x * 2` memproses setiap nilai. `x` adalah parameter, sedangkan `x * 2` adalah hasil yang dikembalikan.
+- `map` menjalankan fungsi itu pada tiap nilai dan menghasilkan iterator. `list(hasil)` membaca iterator tersebut dan mengumpulkan hasilnya menjadi list.
+- `str` adalah class untuk teks, dan `upper` adalah method untuk mengubah teks menjadi huruf kapital. `str.upper` bisa diberikan ke `map` sebagai fungsi.
+
 ## `map`: satu fungsi untuk setiap isi
 
 David membuat `yell` supaya semua kata yang diberikan berubah menjadi huruf kapital:
