@@ -2174,3 +2174,136 @@ Catatan keluarga kata: `granted`, `to be fair`, dan `albeit` itu **kata pengakua
 - Lanjut Lecture 9 dari **menit 1:10**.
 - Pasang `pip install mypy` lalu jalankan pada salah satu file lama, lihat apa yang diadukan.
 - Tambahkan docstring ke satu function lama saya, lalu cek dengan `help()`.
+
+
+---
+
+## Hari 10 – 1 Desember 2026
+
+Lanjut Lecture 9: bagian `map`, `str.upper`, lalu mulai masuk ke **list comprehension**. Sambil menonton, saya mencatat beberapa kata Inggris yang dipakai David.
+
+## `map`: satu fungsi untuk setiap isi
+
+David membuat `yell` supaya semua kata yang diberikan berubah menjadi huruf kapital:
+
+```python
+def main():
+    yell("This", "is", "CS50")
+
+def yell(*words):
+    uppercased = map(str.upper, words)
+    print(*uppercased)
+
+if __name__ == "__main__":
+    main()
+```
+
+Hasilnya:
+
+```text
+THIS IS CS50
+```
+
+Cara membacanya:
+
+- `*words` menerima beberapa argumen dan mengumpulkannya menjadi satu wadah bernama `words`.
+- `map(fungsi, data)` mengambil isi `data` satu per satu, memasukkan tiap nilai ke fungsi, lalu menghasilkan nilai-nilai yang sudah diproses.
+- Di sini `words` berisi `"This", "is", "CS50"`; `map` menerapkan `str.upper` pada masing-masing kata.
+- `print(*uppercased)` membongkar hasilnya sebagai argumen `print`, sehingga kata-kata tercetak dipisahkan spasi.
+
+### `map` tidak langsung membuat list
+
+`map` menghasilkan iterator: semacam aliran hasil yang bisa dibaca satu per satu. Untuk melihat semua hasil sebagai list, bungkus dengan `list(...)`:
+
+```python
+angka = [1, 2, 3]
+hasil = map(lambda x: x * 2, angka)
+
+print(list(hasil))  # [2, 4, 6]
+```
+
+Urutannya: `angka` adalah data sumber; `map` mengambil setiap angka untuk diproses; `list(hasil)` membaca dan mengumpulkan hasil iterator menjadi list. Jadi variabel `hasil` sendiri masih menyimpan iterator sebelum dibungkus dengan `list`.
+
+## `lambda`, fungsi, class, dan method
+
+```python
+lambda x: x * 2
+```
+
+`lambda` membuat fungsi singkat tanpa nama. `x` adalah parameter atau tempat menerima input; ekspresi setelah titik dua adalah yang dihitung dan dikembalikan. Untuk setiap nilai, fungsi ini mengembalikan nilai itu dikali dua.
+
+Bentuk fungsi biasa yang setara:
+
+```python
+def kali_dua(x):
+    return x * 2
+```
+
+`str` adalah class bawaan Python untuk teks. `upper` adalah method milik teks yang mengubah huruf menjadi kapital:
+
+```python
+"halo".upper()  # "HALO"
+```
+
+`str.upper` adalah method yang bisa diberikan ke `map`. David menulisnya tanpa kurung `()` karena method itu sedang diberikan sebagai fungsi untuk dipanggil oleh `map` pada setiap kata. Bentuknya kira-kira setara dengan:
+
+```python
+map(lambda word: word.upper(), words)
+```
+
+Ringkasnya: **method adalah fungsi yang terkait dengan suatu class atau objek**. `str` adalah class teks; `upper` adalah method-nya. Catatan tambahan: `str(...)` juga bisa dipanggil seperti fungsi untuk mengubah nilai menjadi teks, misalnya `str(123)` menghasilkan `"123"`.
+
+## List comprehension
+
+Di bagian video berikutnya, David memperkenalkan cara membuat list baru secara ringkas. List comprehension tetap memproses isi data satu per satu, tetapi penulisan perulangannya ditempatkan langsung di dalam kurung siku:
+
+```python
+angka = [1, 2, 3]
+dikali_dua = [x * 2 for x in angka]
+print(dikali_dua)  # [2, 4, 6]
+```
+
+Polanya:
+
+```python
+[hasil_yang_diinginkan for item in sumber]
+```
+
+Contoh yang sama dengan `map`:
+
+```python
+kata = ["this", "is", "CS50"]
+huruf_besar = [word.upper() for word in kata]
+# setara hasilnya dengan list(map(str.upper, kata))
+```
+
+Di video David menjelaskan list comprehension sebagai cara membentuk list tanpa menulis loop dan `.append()` secara terpisah. Perulangannya tetap ada di bagian `for item in sumber`; hanya bentuk penulisannya lebih ringkas.
+
+Perbandingan idenya:
+
+```python
+# Cara bertahap
+hasil = []
+for x in angka:
+    hasil.append(x * 2)
+
+# Cara ringkas: list comprehension
+hasil = [x * 2 for x in angka]
+```
+
+## Kosakata
+
+| Kata/frasa | Arti dalam konteks |
+|---|---|
+| if you will | atau, kalau boleh disebut begitu; memperkenalkan istilah lain |
+| reminiscent of | mirip dengan; mengingatkan pada |
+| whip up | membuat atau menyiapkan sesuatu dengan cepat |
+| norm | hal yang umum atau biasa dilakukan; bukan persis kata sifat “normal” |
+| marginal improvement | sedikit peningkatan; perbaikannya kecil |
+
+## Yang mau dicoba
+
+- Tulis ulang contoh `map(str.upper, words)` memakai `lambda word: word.upper()`, lalu bandingkan hasilnya.
+- Jalankan `hasil = map(lambda x: x * 2, [1, 2, 3])`; cetak `hasil`, lalu cetak `list(hasil)`. Perhatikan bedanya iterator dan list hasilnya.
+- Tulis loop dengan `.append()`, lalu ubah menjadi list comprehension yang menghasilkan list yang sama.
+- Lanjut Lecture 9 dari bagian **List Comprehensions**.
