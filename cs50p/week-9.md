@@ -2316,3 +2316,302 @@ hasil = [x * 2 for x in angka]
 - Jalankan `hasil = map(lambda x: x * 2, [1, 2, 3])`; cetak `hasil`, lalu cetak `list(hasil)`. Perhatikan bedanya iterator dan list hasilnya.
 - Tulis loop dengan `.append()`, lalu ubah menjadi list comprehension yang menghasilkan list yang sama.
 - Lanjut Lecture 9 dari bagian **List Comprehensions**.
+
+---
+
+## Hari 10 – 30 November 2026
+
+Lanjut Lecture 9 dari menit 1:10 sampai sekitar **menit 1:34**. Selesai unpacking dasar, masuk tanda bintang, lalu `*args` dan `**kwargs`.
+
+### Kuis Harian #31
+
+Giliran Hari ke-4 (Week 3 dan Week 0). Salah **empat**: nomor 2, 7, 14, 15. Dua kosakata, dua konsep.
+
+**Nomor 2, juicy.** Kaitnya pakai lawan katanya, karena dua kata ini sepasang:
+
+```
+juicy    berair, ada sarinya   ->  berisi, seru
+dry      kering                ->  hambar, membosankan
+```
+
+`a dry lecture` lawan `a juicy detail`.
+
+**Nomor 7, to be fair.** Bukan soal keadilan untuk orang. Tes mekanisnya: lihat apa yang datang sesudahnya — selalu **pembelaan** untuk hal yang baru saja dijelekkan.
+
+```
+"Kodenya berantakan. To be fair, saya menulisnya jam 2 pagi."
+```
+
+**Nomor 14, NameError bukan UnboundLocalError.** Patokan baru yang belum saya punya:
+
+```
+UnboundLocalError   HANYA bisa terjadi DI DALAM function
+NameError           di luar function, selalu ini
+```
+
+**Nomor 15.** `.2f` itu **membulatkan** bukan memotong. Buktinya `f"{2/3:.0f}"` keluar `1`, bukan `0`.
+
+### Pemanasan murojaah
+
+Nomor 2 **terlewat tidak saya jawab**. Nomor 3 dan 4 benar, nomor 1 dan 5 masih kurang.
+
+**Nomor 1.** Saya masih menggambarkan `split` dan unpacking sebagai dua cara untuk hal yang sama. Bukan, itu dua pekerjaan terpisah yang bisa hidup sendiri-sendiri:
+
+```python
+a, b = [1, 2]                    # unpacking TANPA split
+potongan = "a.b".split(".")      # split TANPA unpacking
+```
+
+**Nomor 3.** Isinya benar, nama kurungnya yang tertukar:
+
+```
+( )    parentheses      kurung biasa
+[ ]    square brackets  kurung siku
+{ }    curly braces     kurawal
+```
+
+Yang di baris `usage` itu square brackets.
+
+**Nomor 4.** Arahnya benar, satu kata salah. Tidak ada yang **ketimpa** — yang terjadi, cabang umum menangkapnya duluan sehingga cabang spesifik **tidak pernah kebagian giliran**. Akibatnya `hello` keluar `$20` bukan `$0`.
+
+**Nomor 5.** Jawabannya benar tapi buktinya kehilangan langkah yang paling menentukan. Saya cuma menyebut `kosong.n = 3` lalu diubah jadi 99 — kalau cuma itu, tidak ada yang dibuktikan, wajar saja berubah kalau lewat nama yang sama.
+
+Yang hilang satu baris di tengah:
+
+```python
+kosong.n = 3
+a = kosong        # INI yang menentukan
+a.n = 99
+print(kosong.n)   # 99
+```
+
+Buktinya bukan angkanya berubah, tapi **berubah lewat nama yang lain**.
+
+Patokan baru buat saya: **kalau sebuah percobaan bisa dijelaskan tanpa satu baris di dalamnya, berarti baris itu yang sebenarnya jadi buktinya.** Ini ketiga kalinya pola "jawaban sampai, bukti belum".
+
+---
+
+## Tanda bintang di pemanggilan
+
+`*coins` membongkar list jadi argumen terpisah. Dia menggantikan `coins[0], coins[1], coins[2]` yang David sebut **old-school**.
+
+```python
+def total(galleons, sickles, knuts):
+    return (galleons * 17 + sickles) * 29 + knuts
+
+coins = [100, 50, 25]
+
+print(total(*coins))   # 50775
+print(total(coins))    # meledak
+```
+
+Errornya:
+
+```
+TypeError: total() missing 2 required positional arguments: 'sickles' and 'knuts'
+```
+
+Yang penting angkanya: **missing 2, bukan 3.** Artinya `galleons` TERISI, isinya seluruh list sebagai satu benda; yang kosong cuma dua sisanya. Cara membacanya sama dengan `unrecognized arguments` di argparse — **pesan error menyebut apa yang KURANG, jadi sisanya berarti sudah masuk.**
+
+Dua percobaan lanjutan:
+
+```
+coins = [100, 50]            missing 1 required positional argument: 'knuts'
+coins = [100, 50, 25, 10]    takes 3 positional arguments but 4 were given
+```
+
+### PR lama akhirnya tertutup
+
+```
+salah jumlah saat MEMANGGIL FUNCTION     ->  TypeError
+salah jumlah saat UNPACKING KE VARIABEL  ->  ValueError
+```
+
+Saya sempat menebak `too many values` untuk kasus function, dan itu keliru. Yang menentukan nama error **bukan ada tidaknya tanda bintang**, tapi siapa yang kehabisan tempat:
+
+```python
+a, b = [1, 2, 3]        # ValueError: too many values to unpack
+total(*[1, 2, 3, 4])    # TypeError: takes 3 positional arguments but 4 were given
+```
+
+## Temuan terbesar hari ini: tanda bintang pada SET
+
+David bilang *"it does not work with set"* sambil mengaku sedang `verbally googling`. Kalimat itu saya uji sendiri.
+
+```python
+koin_list = [100, 50, 25]
+koin_set  = {100, 50, 25}
+
+print(total(*koin_list))   # 50775
+print(total(*koin_set))    # 13875
+```
+
+**Jalan, tidak ada error sama sekali, tapi hasilnya beda.** Isinya sama persis, urutannya yang tidak sama:
+
+```
+list    [100, 50, 25]   galleons=100  sickles=50  knuts=25   -> 50775
+set     {100, 50, 25}   galleons=25   sickles=50  knuts=100  -> 13875
+```
+
+Sebabnya yang sudah saya tahu sejak 21 November: set tidak menyimpan urutan. Waktu itu buktinya `s[0]` meledak *not subscriptable* — tidak ada "yang ke-0" untuk ditunjuk. Sekarang akibatnya muncul di tempat lain: **kalau tidak ada yang pertama, tidak ada yang bisa diserahkan ke `galleons`.**
+
+Jadi kalimat David kurang tepat. Bukan tidak bekerja, tapi **bekerja dengan hasil yang tidak bisa dipercaya** — dan itu jauh lebih berbahaya daripada meledak.
+
+Anggota baru daftar **salah tanpa error**, dan ini versi yang paling parah. Di positional yang salah urut itu manusianya, masih bisa dihati-hati waktu mengetik. Di set saya **tidak punya kendali sama sekali**.
+
+Pelajaran keduanya soal cara belajar: David menghemat `keystrokes` dengan menjawab dari ingatan, saya mengeluarkan ketukan tombol itu, dan justru saya yang tahu persis apa yang terjadi.
+
+## Dua tanda bintang untuk dictionary
+
+`**coins` efeknya sama dengan mengetik `total(galleons=100, sickles=50, knuts=25)`. **Namanya ikut terkirim, bukan cuma nilainya.**
+
+Tiga percobaan:
+
+```python
+a = {"galleons": 100, "sickles": 50, "knuts": 25}
+b = {"knuts": 25, "galleons": 100, "sickles": 50}
+c = {"galeon": 100, "sickles": 50, "knuts": 25}
+
+print(total(**a))   # 50775
+print(total(**b))   # 50775  <- urutan diacak, TETAP SAMA
+print(total(**c))   # meledak
+```
+
+Yang `b` saya kira error, ternyata tidak — diacak pun tetap menyesuaikan, karena yang mengikat itu nama.
+
+Yang `c`:
+
+```
+TypeError: total() got an unexpected keyword argument 'galeon'. Did you mean 'galleons'?
+```
+
+Python bahkan menawarkan koreksi ejaan. Itu **cuma mungkin karena ada namanya** — pada set tidak ada apa pun untuk dibandingkan, makanya tidak ada yang bisa diperingatkan.
+
+### Tiga kasusnya berdampingan
+
+```
+*set      tidak ada nama, urutan tidak dijamin   jalan, hasil SALAH, diam saja
+*list     tidak ada nama, urutan dijaga          benar selama urutan saya benar
+**dict    pakai nama                             benar, atau MELEDAK
+```
+
+Set gagal tanpa suara, dictionary gagal dengan teriakan.
+
+Tema semantics saya bertambah satu anggota: **urutan itu murah tapi diam, nama itu cerewet tapi jujur.** Sekarang terbukti di tiga tempat berbeda — `student["name"]`, flag argparse, dan `**dict`.
+
+Dan aturan "nama harus sama persis" muncul lagi dalam bentuk baru:
+
+```
+_house lawan house            11 Nov   dua nama berbeda bagi Python
+other.galleons di __add__     17 Nov   badan function menyebut NAMA
+galeon lawan galleons         30 Nov
+```
+
+---
+
+## *args dan **kwargs
+
+Simbolnya sama persis, **arahnya yang terbalik**:
+
+```
+total(*coins)      di PEMANGGILAN   membongkar, menyebar keluar
+def f(*args):      di DEFINISI      mengumpulkan, menampung ke dalam
+```
+
+Istilahnya **variadic**, dari *vary* — functionnya bisa menerima jumlah argumen yang berubah-ubah, tidak dipatok tiga seperti `total`.
+
+`kwargs` singkatan dari **k**ey**w**ord **arg**ument**s**. Jadi namanya sendiri sudah memberitahu pembagiannya:
+
+```
+*args      arguments           lewat URUTAN   (positional)
+**kwargs   keyword arguments   lewat NAMA     (keyword)
+```
+
+Percobaan saya:
+
+```python
+def lihat(*args, **kwargs):
+    print("args   :", args)
+    print("kwargs :", kwargs)
+
+lihat(1, 2, 3)
+lihat(a=1, b=2)
+lihat(1, 2, nama="Azka", kelas=7)
+```
+
+Hasilnya:
+
+```
+args   : (1, 2, 3)
+kwargs : {}
+---
+args   : ()
+kwargs : {'a': 1, 'b': 2}
+---
+args   : (1, 2)
+kwargs : {'nama': 'Azka', 'kelas': 7}
+```
+
+**Bentuk wadahnya bukan kebetulan.** `args` jadi TUPLE yang punya urutan, `kwargs` jadi DICTIONARY yang punya nama — wadahnya persis cocok dengan maknanya.
+
+Yang memilah itu Python sendiri, patokannya satu:
+
+```
+1, 2            tidak ada tanda sama dengan  ->  args
+nama="Azka"     ada tanda sama dengan        ->  kwargs
+```
+
+Dan waktu kosong hasilnya `()` dan `{}`, **bukan `None`**. Wadahnya selalu ada, isinya saja nihil, jadi `len(args)` tetap aman dipanggil tanpa diperiksa dulu. Kurawal kosong di situ memang **dict**, persis jebakan yang saya catat 21 November.
+
+### Yang paling membuka: ternyata saya sudah memakainya sejak Week 0
+
+Dokumentasi `print` ternyata begini:
+
+```
+print(*objects, sep=' ', end='\n', file=None, flush=False)
+```
+
+Ada bintang di `*objects`. Itu sebabnya `print("a", "b", "c")` bisa menerima berapa pun isinya — `print` memang variadic.
+
+Dan `sep` serta `end` yang saya pelajari **17 September** itu **kwargs**, lengkap dengan nilai bawaannya. Satu baris dokumentasi itu memuat dua-duanya sekaligus. David bilang dulu dia `waved my hand`, melewatinya karena belum waktunya.
+
+### Jebakan yang saya tangkap sendiri
+
+David menyebut isi `args` sebagai **list**, padahal keluarannya `(1, 2, 3)` yang jelas **tuple**. Yang dia maksud "list" dalam bahasa Inggris biasa: daftar.
+
+Ini **kedua kalinya** jebakan yang sama:
+
+```
+21 Nov   David bilang "a set of students"     padahal students itu LIST
+30 Nov   David bilang "list of arguments"     padahal args itu TUPLE
+```
+
+Dua-duanya kata Inggris biasa yang kebetulan juga nama tipe data Python. Patokan saya sekarang: **kalau ragu, `type()` yang memutuskan, bukan kalimat penceramah.**
+
+## Kosakata
+
+| Kata/frasa | Arti dalam konteks |
+|---|---|
+| intermediate | tingkat menengah; inter + medius. Tangganya beginner, intermediate, advanced |
+| vault | brankas, bukan volt. Class yang sama dari Lecture 8 |
+| for the sake of | demi. Penanda bahwa yang berikutnya cuma andai-andai |
+| asterisk | tanda bintang |
+| explode | meledakkan. Di sini kiasan positif, bukan error |
+| if you will | kalau boleh dibilang begitu |
+| preserved | dipertahankan, dijaga |
+| keystrokes | ketukan tombol keyboard |
+| verbally googling | menggoogle pakai mulut, mengira-ngira sambil bicara |
+| backpedal | mengayuh mundur; menarik kembali ucapan |
+| variadic | bisa menerima jumlah argumen yang berubah-ubah |
+| diagnostically | untuk keperluan pemeriksaan |
+
+Catatan: `diagnostically` itu nama Inggris untuk teknik **penanda print** yang sudah saya pakai sejak 11 November. Dan `granted`, `to be fair`, `albeit` itu satu keluarga **kata pengakuan** — mengakui sisi lain dulu sebelum melanjutkan argumen, beda dari keluarga pelunak (`tend to`, `rule of thumb`) yang gunanya memberi ruang pengecualian.
+
+## Yang mau dicoba
+
+- Jalankan percobaan pytest: satu file berisi `periksa_angka()` dengan `assert 1 == 2` dan `test_angka()` dengan `assert 1 == 1`, lalu ganti nama yang pertama jadi `test_periksa` dan bandingkan hasilnya.
+- Hapus `type=int` di argparse, lalu jalankan `python train.py -n 3`. Lihat `range` meledak di mana.
+- Bandingkan `help(str.strip)` di terminal dengan halaman `str.strip` di docs.python.org, buktikan sumbernya sama.
+- Lanjut Lecture 9 dari **menit 1:34**.
+- Pasang `pip install mypy` lalu jalankan pada salah satu file lama, lihat apa yang diadukan.
+- Tambahkan docstring ke satu function lama saya, lalu cek dengan `help()`.
