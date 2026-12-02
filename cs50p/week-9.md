@@ -2614,3 +2614,308 @@ hasil = [x * 2 for x in angka]
 - Jalankan `hasil = map(lambda x: x * 2, [1, 2, 3])`; cetak `hasil`, lalu cetak `list(hasil)`. Perhatikan bedanya iterator dan list hasilnya.
 - Tulis loop dengan `.append()`, lalu ubah menjadi list comprehension yang menghasilkan list yang sama.
 - Lanjut Lecture 9 dari bagian **List Comprehensions**.
+
+---
+
+## Hari 12 – 2 Desember 2026
+
+Lanjut Lecture 9 dari bagian list comprehension sampai generator. Hari ini isinya banyak alat ringkas: menyaring, mengurutkan, dan membuat nilai satu per satu.
+
+## List comprehension yang sekaligus menyaring
+
+Kemarin saya sudah tahu list comprehension bisa membuat list baru. Ternyata dia juga bisa **menyaring** dalam satu tarikan napas, cukup ditambah `if` di belakangnya:
+
+```python
+[student["name"] for student in students
+ if student["house"] == "Gryffindor"]
+```
+
+`student` di situ variabel sementara yang mewakili **satu dictionary murid** di setiap putaran. Jadi dua pekerjaan jalan bareng: memilih mana yang lolos (`if`), dan menentukan apa yang diambil dari yang lolos (`student["name"]`).
+
+## `filter`
+
+Bentuknya `filter(function, iterable)`.
+
+```
+filter(is_gryffindor, students)
+```
+
+| bagian | perannya |
+|---|---|
+| `is_gryffindor` | fungsi pemeriksa, menerima satu murid lewat parameternya (`s`), mengembalikan True atau False |
+| `students` | daftar yang disaring |
+
+Yang sempat saya salah paham: saya kira argumen pertama itu **memanggil** argumen kedua. Ternyata bukan. **`filter` sendiri yang menjalankan fungsi itu untuk tiap item**, lalu menyimpan yang hasilnya `True`. Fungsi pemeriksanya pasif, cuma ditanya satu-satu.
+
+Ini pola yang sama dengan `map` kemarin: nama fungsinya ditulis **tanpa kurung**, karena yang diserahkan adalah fungsinya, bukan hasil panggilannya.
+
+## `sorted` dengan `key` dan `lambda`
+
+```python
+sorted(gryffindors, key=lambda s: s["name"])
+```
+
+| bagian | perannya |
+|---|---|
+| `key` | argumen milik `sorted` |
+| `lambda s: s["name"]` | fungsi kecil yang diserahkan ke `key` |
+
+`sorted` tidak tahu sendiri bagian mana dari dictionary yang harus dipakai untuk mengurutkan. Makanya kita tunjukkan lewat `key`: ambil `s["name"]` dari tiap murid, lalu urutkan berdasarkan itu.
+
+Jadi `key` dan `lambda` itu dua hal berbeda yang kebetulan bersebelahan — satu nama argumen, satu isi argumennya.
+
+## Dictionary comprehension
+
+Saudaranya list comprehension. Bedanya kurung dan isinya:
+
+| bentuk | kurung | isinya |
+|---|---|---|
+| list comprehension | siku | nilai saja |
+| dictionary comprehension | kurawal | pasangan kunci dan nilai |
+
+```python
+{x: x * x for x in [1, 2, 3]}   # {1: 1, 2: 4, 3: 9}
+```
+
+Dan punya David:
+
+```python
+gryffindors = {student: "Gryffindor" for student in students}
+```
+
+Satu hal yang harus saya bedakan, karena bentuknya mirip tapi hasilnya beda jauh. Kode ini **bukan** dictionary comprehension, melainkan loop biasa yang membuat **list berisi dictionary**:
+
+```python
+gryffindors = []
+for student in students:
+    gryffindors.append({"name": student, "house": "Gryffindor"})
+```
+
+Setiap nama jadi satu dictionary sendiri dengan kunci `"name"` dan `"house"`.
+
+## Output kepotong di terminal, bukan key baru
+
+Waktu melihat hasil print kode di atas, saya kaget karena dictionary terakhir kuncinya kelihatan seperti `nn`, bukan `name`. Saya kira ada key aneh yang muncul entah dari mana.
+
+Ternyata itu cuma **tulisan yang kepotong lebar terminal**. Baris atas habis tepat di tengah kata `name`, jadi terbaca:
+
+```
+..., {'n
+ame': 'Ron', 'house': 'Gryffindor'}]
+```
+
+Begitu saya cetak satu per satu dengan loop, `nn`-nya hilang dan semua kuncinya `'name'` utuh.
+
+Pelajarannya: **key-nya memang tidak mungkin berubah**, karena di kodenya `"name"` itu dipaku. Yang berganti tiap putaran cuma isinya. Ini tema lama lagi — label tetap, isi yang berubah.
+
+Dan satu kebiasaan yang perlu saya ingat: kalau output terlihat aneh, periksa dulu apakah itu masalah **tampilan** atau masalah **data**.
+
+## `enumerate`
+
+Masalahnya: `for student in students` cuma memberi saya **isinya**, tidak memberi nomor urutnya. Padahal David mau mencetak peringkat 1, 2, 3.
+
+Cara manual:
+
+```python
+i = 1
+for student in students:
+    print(i, student)
+    i += 1
+```
+
+Cara dengan `enumerate`:
+
+```python
+for i, student in enumerate(students):
+    print(i, student)
+```
+
+`enumerate` tiap putaran menyerahkan **satu bungkus berisi dua hal** — nomor dan isinya — dalam bentuk tuple seperti `(0, "Hermione")`. Bagian `i, student` itu **unpacking**, persis yang saya pelajari 30 November. Jadi bukan mekanisme baru, cuma pemakaian ulang.
+
+Percobaan yang saya jalankan:
+
+```python
+students = ["Hermione", "Harry", "Ron"]
+
+print("--- A ---")
+for i, student in enumerate(students):
+    print(i, student)
+
+print("--- B ---")
+for kartu in enumerate(students):
+    print(kartu)
+
+print("--- C ---")
+for i, student in enumerate(students, start=1):
+    print(i, student)
+
+print("--- D ---")
+for i in enumerate(students):
+    print(i, student)
+```
+
+| bagian | hasilnya |
+|---|---|
+| A | mulai dari 0, bukan 1 |
+| B | bungkusnya belum disobek, jadi yang keluar tuple utuh |
+| C | `start=1` membuat nomornya mulai dari 1 |
+| D | jalan, tapi hasilnya aneh |
+
+## Variabel loop yang bocor — salah tanpa error
+
+Bagian D itu yang paling menarik. Hasilnya:
+
+```
+(0, 'Hermione') Ron
+(1, 'Harry') Ron
+(2, 'Ron') Ron
+```
+
+Dua hal terjadi sekaligus:
+
+1. `i` menampung **seluruh bungkusnya**, karena tidak ada koma untuk membongkar. Makanya yang tercetak tuple, bukan angka.
+2. `student` di baris `print` itu **sisa dari loop sebelumnya**.
+
+Yang nomor 2 ini hal baru buat saya: **variabel loop tidak hilang setelah loop selesai.** Waktu bagian C berhenti, putaran terakhirnya mengisi `student` dengan `"Ron"`, dan isi itu tetap tinggal di sana. Di bagian D tidak ada yang menimpanya, jadi yang terbaca ya Ron terus.
+
+Seperti lembar absen yang tidak dihapus setelah pelajaran selesai — nama terakhir di papan masih menempel sampai ada yang menimpa.
+
+Dan tidak ada error sama sekali. Masuk daftar **"salah tanpa error"**.
+
+## Generator dan `yield`
+
+Masalahnya memori. Fungsi yang membangun list dulu baru menyerahkan hasilnya harus menampung semuanya sekaligus. Kalau isinya satu miliar, komputernya kehabisan memori.
+
+Generator menyerahkan satu per satu, langsung, tanpa menumpuk. Yang berubah cuma satu kata:
+
+| kata | artinya |
+|---|---|
+| `return` | selesai, fungsinya mati, semua diserahkan sekaligus |
+| `yield` | ini satu, tahan dulu di sini, nanti dilanjutkan dari titik ini |
+
+`yield` tidak membunuh fungsinya, cuma **menjeda** sambil mengingat posisinya.
+
+Analogi setorannya: saya tidak menulis sejuz dulu di kertas baru diserahkan. Saya baca **satu ayat**, diterima, lalu berhenti — tapi ingat sampai mana. Begitu diminta lagi, lanjut ayat berikutnya. Kertas yang saya pegang selamanya cuma satu ayat.
+
+Ini keluarga yang sama dengan **iterator** yang saya pelajari 1 Desember waktu belajar `map`. `range()` juga sebenarnya sudah begini dari dulu.
+
+Percobaannya:
+
+```python
+def versi_return(n):
+    hasil = []
+    for i in range(n):
+        hasil.append(i)
+    return hasil
+
+def versi_yield(n):
+    for i in range(n):
+        yield i
+```
+
+Hasilnya:
+
+```
+--- A ---
+[0, 1, 2]
+--- B ---
+<generator object versi_yield at 0x000001155C1A9560>
+--- C ---
+0
+1
+2
+--- D ---
+0
+1
+2
+Traceback (most recent call last):
+  File "D:\azkacoding\azkaparhanm\train.py", line 55, in <module>
+    print(next(g))
+          ~~~~^^^
+StopIteration
+```
+
+Bagian B yang paling mengubah cara pandang saya: **memanggil fungsi yang ada `yield`-nya tidak menjalankan isinya sama sekali.** Tidak ada satu pun angka yang dihitung di baris itu. Yang saya terima cuma **mesinnya**, belum hasilnya.
+
+## `StopIteration`
+
+Di bagian D saya memanggil `next()` empat kali padahal isinya cuma tiga. Yang keluar bukan `None`, tapi error `StopIteration`.
+
+Pertanyaan saya: kalau habisnya menimbulkan error, kenapa bagian C tidak error? Kan sama-sama sampai ujung.
+
+Jawabannya: `for` memang sedang **menunggu sinyal itu**. Begitu dengar `StopIteration`, dia tahu artinya selesai, lalu berhenti dengan tenang. Saya melihat errornya di D cuma karena memanggil `next()` sendiri tanpa `for` yang menangkapnya.
+
+Seperti santri yang bilang "sudah, Ustadz". Kalau ustadznya yang menyimak, itu tanda selesai. Kalau orang lewat yang menodong "lanjut!", kalimat yang sama terdengar seperti penolakan.
+
+## Generator sekali pakai
+
+```python
+g = versi_yield(3)
+print(list(g))
+print(list(g))
+```
+
+Hasilnya:
+
+```
+[0, 1, 2]
+[]
+```
+
+Dua baris yang sama persis, variabel yang sama, hasilnya beda. **Generator itu sekali pakai** — setelah habis, tetap habis. `list(g)` yang kedua tetap bertanya "berikutnya?", dijawab "sudah habis", jadi pulang dengan tangan kosong.
+
+Dan yang kedua itu **kosong tanpa error**. Diam saja. Masuk daftar lagi.
+
+Daftar "salah tanpa error" yang terbaru:
+
+| kasus | tampaknya | sebenarnya |
+|---|---|---|
+| `*set` | jalan | hasil ngaco karena urutan acak |
+| variabel loop yang bocor | jalan | Ron tiga kali |
+| generator dipakai dua kali | jalan | kosong, diam saja |
+
+Bedanya dengan list: list itu kertas yang sudah ditulis, bisa dibaca berulang-ulang. Generator itu suara — begitu diucapkan, hilang. Kalau mau dengar lagi, mesinnya harus dibuat baru:
+
+```python
+print(list(versi_yield(3)))
+print(list(versi_yield(3)))
+```
+
+Itu harganya: hemat memori, tapi sekali lewat.
+
+## Black
+
+Black itu alat pemformat kode Python. Dia bisa merapikan spasi atau memecah baris yang kepanjangan. Yang perlu saya ingat: **berubahnya tampilan bukan berarti logikanya ikut berubah**.
+
+## Kosakata
+
+| Kata/frasa | Arti dalam konteks |
+|---|---|
+| succinctly | dengan ringkas, sedikit kata tapi maksudnya sama |
+| whom | yang; dalam "those for whom True is returned" artinya murid-murid yang hasil pemeriksaannya True |
+| depicted | digambarkan, ditampilkan wujudnya (di kartun, film, lukisan) |
+| lulled to sleep | ditidurkan pelan-pelan sampai terlena; dari kata lullaby, lagu nina bobo |
+| lulled into a false sense of security | terbuai rasa aman yang palsu |
+| sheep | domba; bentuk jamaknya sama, tidak ada "sheeps" |
+
+Catatan untuk `lulled into a false sense of security`: ini persis daftar "salah tanpa error" saya. Program yang jalan mulus tanpa pesan error sedang membuai saya merasa aman, padahal hasilnya sudah melenceng.
+
+Bedanya kata yang mirip:
+
+| kata | nuansanya |
+|---|---|
+| describe | menjelaskan dengan kata-kata |
+| depict | menampilkan gambarannya sampai kebayang wujudnya |
+| portray | mirip depict, lebih sering untuk orang atau sifat |
+
+## Yang mau dicoba
+
+- Pindahkan bagian D percobaan `enumerate` ke file baru yang kosong, lalu jalankan sendirian. Masih Ron tiga kali, atau berubah jadi error?
+- Tulis ulang `filter(is_gryffindor, students)` memakai list comprehension dengan `if`, lalu bandingkan hasilnya.
+- Coba `sorted` tanpa `key`, pada list berisi dictionary. Error atau jalan?
+- Percobaan pytest: buat `periksa_angka()` lalu ganti namanya jadi `test_angka()`, lihat bedanya.
+- Hapus `type=int` dari argparse, lalu jalankan `python train.py -n 3`.
+- Bandingkan `help(str.strip)` dengan halaman di docs.python.org.
+- Jalankan `pip install mypy` pada file lama.
+- Tambahkan docstring ke fungsi lama lalu cek dengan `help()`.
+- Lanjut Lecture 9 dari bagian **sleep.py dan generator**, sekitar menit 2:10.
