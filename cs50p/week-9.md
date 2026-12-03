@@ -2919,3 +2919,356 @@ Bedanya kata yang mirip:
 - Jalankan `pip install mypy` pada file lama.
 - Tambahkan docstring ke fungsi lama lalu cek dengan `help()`.
 - Lanjut Lecture 9 dari bagian **sleep.py dan generator**, sekitar menit 2:10.
+
+---
+
+## Hari 13 – 3 Desember 2026
+
+**LECTURE 9 TAMAT.** Semua lecture CS50P selesai, tinggal final project.
+
+## Koreksi dari kuis pagi
+
+Enam nomor meleset, empat kosakata dan dua konsep.
+
+| yang salah | yang benar |
+|---|---|
+| whom | bentuk objek dari who, yang DIKENAI bukan yang melakukan |
+| jamak sheep | tetap sheep, tidak ada "sheeps" |
+| variadic | dari kata vary, jumlah argumennya boleh berubah-ubah |
+| `sys.argv[1:-1]` | mulai dari indeks 1, berhenti SEBELUM item terakhir |
+
+Tes cepat untuk whom: kalau bisa diganti him/her/them pakai **whom**, kalau bisa diganti he/she/they pakai **who**.
+
+Nomor 16 soal `.2f` ini **kedua kalinya saya salah**. Patokan mekanis yang sekarang saya pegang:
+
+```
+f"{2.4:.0f}"   ->  2
+f"{2.6:.0f}"   ->  3
+```
+
+Kalau memotong, dua-duanya jadi 2. Karena hasilnya beda, berarti **membulatkan**. Dan `f"{2/3:.1f}"` keluar `0.7`, naik juga.
+
+## pip lawan import
+
+Saya jalankan `print(sys.argv)` dengan sengaja tidak menulis `import sys`. Hasilnya:
+
+```
+NameError: name 'sys' is not defined
+```
+
+Bukan `ModuleNotFoundError`. Bedanya penting: `sys` itu library bawaan, **ada** di komputer saya, tidak ada yang hilang. Yang kurang cuma namanya belum terdaftar di absen file saya.
+
+```
+pip      ->  urusan ADA atau tidak di komputer
+import   ->  urusan TERDAFTAR atau tidak di file saya
+```
+
+Dua hal yang terpisah. Library bawaan pun tetap harus di-`import`. Ini aturan absen Week 4 lagi.
+
+## filter ternyata malas juga
+
+Ini temuan terbesar pagi ini dan tebakan saya salah. Saya pasang penanda `print` di dalam fungsi pemeriksanya:
+
+```python
+def is_gryffindor(s):
+    print(">> PERIKSA", s)
+    return s == "Harry"
+
+f = filter(is_gryffindor, students)
+print("filter sudah dibuat")
+print(list(f))
+```
+
+Saya kira penandanya muncul duluan. Ternyata:
+
+```
+filter sudah dibuat
+>> PERIKSA Hermione
+>> PERIKSA Harry
+>> PERIKSA Ron
+['Harry']
+```
+
+Baris `filter(...)` **tidak memeriksa satu murid pun**. Dia cuma menyiapkan mesinnya. Pemeriksaannya baru jalan waktu `list(f)` meminta isinya.
+
+Jadi keluarganya lengkap sekarang, dan semuanya sudah saya temui sendiri:
+
+| alat | kapan bekerja |
+|---|---|
+| `range` | saat diminta |
+| `map` | saat diminta |
+| `filter` | saat diminta |
+| generator (`yield`) | saat diminta |
+
+Semuanya menunda sampai ada yang bertanya. Itu sebabnya `print(hasil)` pada `map` tanggal 1 Desember cuma keluar `<map object>`.
+
+## Diam sampai disentuh
+
+Percobaan kedua, saya sengaja memberi kurung:
+
+```python
+f2 = filter(is_gryffindor("Harry"), students)
+```
+
+Hasilnya `>> PERIKSA Harry` tercetak, lalu **tidak ada error sama sekali**.
+
+Awalnya saya bingung: kenapa di bagian A tidak ada yang jalan sampai dibaca, tapi di sini penandanya muncul padahal tidak ada yang membaca `f2`? Jawabannya: **penanda itu bukan `filter` yang bekerja, itu saya sendiri yang memanggil fungsinya.** Kurung berarti "jalankan sekarang", dan Python selalu menyelesaikan isi kurung dulu sebelum menyerahkan apa pun ke `filter`.
+
+```
+1. is_gryffindor("Harry") dijalankan  ->  cetak penanda, hasilnya True
+2. baru filter(True, students) dibuat
+3. filter diam saja, tidak ada yang membacanya
+```
+
+Prinsip yang sama dengan `a, b = b, a` tanggal 30 November: sisi kanan dihitung sampai tuntas dulu.
+
+Begitu saya tambahkan `list(f2)`, barulah meledak:
+
+```
+TypeError: 'bool' object is not callable
+```
+
+Kembaran `jar.capacity(12)` dan `print = 5`. Jadi ini anggota baru daftar "salah tanpa error", dan jenisnya baru: bukan diam selamanya, tapi **diam sampai disentuh**. Kalau `f2` cuma dibuat lalu tidak pernah dibaca, kesalahannya tidur di dalam kode.
+
+## return True tidak menghentikan filter
+
+Saya kira kalau Harry sudah `True`, pemeriksaannya berhenti. Ternyata tidak. `return True` itu mengakhiri **satu pemeriksaan**, bukan mengakhiri `filter`. Tiap murid dapat panggilan sendiri-sendiri, jadi Harry selesai lalu Ron dan Humaini tetap diperiksa.
+
+Alasannya tugas `filter` memang mengumpulkan **semua** yang lolos.
+
+```
+satu jawaban untuk satu benda   ->  boleh berhenti di tengah
+daftar semua yang lolos         ->  wajib sampai habis
+```
+
+Bedanya dengan Vanity Plates: di sana `return False` di tengah memang menghentikan, karena pertanyaannya "sah atau tidak" — satu jawaban untuk satu plat.
+
+## Variabel loop di file baru
+
+PR dari kemarin terjawab. Bagian D percobaan `enumerate` yang kemarin mencetak Ron tiga kali, kalau dipindah ke file baru yang kosong hasilnya **`NameError`**. Di file baru `student` tidak pernah ada di mana pun, jadi Ron tidak punya tempat bersembunyi.
+
+Yang bikin Ron muncul kemarin bukan `enumerate`, tapi **sisa loop sebelumnya di file yang sama**.
+
+## sleep.py dan kenapa versi list tumbang
+
+Kode David versi list:
+
+```python
+def sheep(n):
+    flock = []
+    for i in range(n):
+        flock.append("🐑" * i)
+    return flock
+```
+
+Sejuta domba harus jadi semua dulu sebelum satu pun sampai ke `print`, karena `return` ada di akhir. Dia mengetik `1000000`, terminalnya diam, kipas laptopnya menyala, lalu:
+
+```
+zsh: killed     python3 sleep.py
+```
+
+**killed** — programnya tidak error sendiri, tapi dihentikan paksa oleh sistem operasinya supaya tidak menyeret seluruh mesin.
+
+Ada mahasiswa yang mengusulkan solusi yang kelihatan masuk akal: `print` saja langsung di dalam `sheep()`. David menolaknya, **a step backwards**, karena function yang mencetak sendiri tidak mengembalikan apa-apa dan jadi tidak bisa dites. Itu masalah `hello.py` di Week 5.
+
+Jadi dia terjepit di antara dua pilihan yang sama-sama jelek:
+
+```
+kumpulkan dulu baru return   ->  bisa dites, tapi mejanya jebol
+print langsung di dalam      ->  meja aman, tapi tidak bisa dites
+```
+
+Dan `yield` mengambil kedua sisinya: tetap **menyerahkan nilai** seperti `return` sehingga bisa dites, tapi **satu per satu** seperti `print` sehingga meja aman.
+
+## Meja lawan lemari
+
+Saya tanya apa maksudnya memori habis, dan ternyata ada dua hal yang sama-sama disebut memori.
+
+| nama | gambarannya | sifatnya |
+|---|---|---|
+| penyimpanan (hard disk, SSD) | lemari arsip | besar, tetap ada walau komputer mati |
+| memori kerja (RAM) | meja kerja | jauh lebih kecil, hilang begitu komputer mati |
+
+Program yang sedang jalan hidup di **meja**, bukan di lemari. Ini sebenarnya pelajaran lama saya dari Week 6 tanggal 21 Oktober: *variabel hilang waktu program selesai, makanya simpan ke file*. Variabel di meja, file di lemari.
+
+Rumusan saya sendiri yang paling pas: **list menumpuk, generator bergantian.**
+
+## Mengukur sendiri
+
+```python
+import sys
+list_besar = [i for i in range(1000000)]
+gen_besar  = (i for i in range(1000000))
+print(sys.getsizeof(list_besar))   # 8448728 byte
+print(sys.getsizeof(gen_besar))    # 200 byte
+```
+
+Kurung siku list comprehension, kurung **bulat** versi generatornya.
+
+Lalu saya coba tiga ukuran berbeda, dan hasilnya `200`, `200`, `200` — termasuk untuk semiliar. Jadi **ukuran generator tidak bergantung pada banyaknya isi**, karena dia memang tidak menyimpan isi. Yang dia pegang cuma dua hal:
+
+```
+resep    ->  cara membuat yang berikutnya
+posisi   ->  tadi berhenti di mana
+```
+
+Catatan: angka 200 bukan angka keramat, itu ukuran di versi Python dan laptop saya. Yang dijamin sifatnya, bukan angkanya.
+
+## Generator tidak memampatkan apa pun
+
+Saya sempat bilang generator "meng-compact" datanya. Itu salah.
+
+```python
+data = [0] * 1000000
+g = (x for x in data)
+print(sys.getsizeof(g))      # 200
+print(sys.getsizeof(data))   # 8000056
+```
+
+`data` tetap 8 juta byte, tidak berkurang sedikit pun. Yang dilakukan generator cuma **tidak membuat salinan kedua**.
+
+| asal isinya | hematnya |
+|---|---|
+| dibuat sendiri (`range`, `yield`) | 8 juta byte itu tidak pernah ada sama sekali |
+| membaca list yang sudah ada | 8 jutanya sudah terlanjur, yang dihemat cuma salinannya |
+
+Analoginya generator bukan meringkas kitabnya jadi tipis. Kitabnya tetap setebal itu di rak; generator cuma tidak memfotokopi seluruhnya, tapi membaca langsung halaman demi halaman.
+
+## Memory lawan computation power
+
+Mahasiswa di lecture menyebut dua-duanya sekaligus, dan ternyata itu dua keterbatasan yang berbeda.
+
+| nama | alatnya | yang habis | gejalanya |
+|---|---|---|---|
+| memory | RAM | tempat | program berhenti, error, atau ngadat |
+| computation power | CPU | tenaga dan waktu | tidak error, cuma lama sekali |
+
+Memori itu meja: seberapa banyak yang muat sekaligus. CPU itu tukangnya: seberapa cepat pekerjaannya selesai satu per satu.
+
+Yang penting: **kehabisan CPU tidak menghasilkan error.** Programnya jalan terus, kelihatan menggantung, dan orang sering mengira hang padahal sedang bekerja.
+
+Dan `yield` **tidak mengurangi pekerjaannya sama sekali**. Sejuta baris tetap sejuta baris, tetap lama. Yang berubah cuma mejanya:
+
+| | versi list | versi yield |
+|---|---|---|
+| meja | menumpuk sampai jebol | satu baris bergantian |
+| layar | kosong terus, lalu killed | domba mengalir terus |
+| rasanya | seperti hang | jelas sedang bekerja |
+
+## Pertanyaan saya: kalau dilepas, kenapa masih tampil?
+
+Ini yang paling lama mengganjal. Kalau dombanya dilepas dari meja, bukannya harusnya tidak tampil apa-apa di terminal?
+
+Ternyata urutannya yang saya tukar. **Dicetak dulu, baru dilepas.**
+
+```
+1. domba ke-7 dibuat        ->  naik ke meja
+2. domba ke-7 dicetak       ->  tulisannya keluar ke terminal
+3. domba ke-7 dilepas       ->  meja kosong lagi
+4. domba ke-8 dibuat        ->  naik ke meja
+```
+
+Waktu dilepas, pekerjaannya sudah selesai. Dan **layar terminal itu bukan mejanya** — begitu tulisannya keluar, dia sudah di luar program saya.
+
+Analogi setorannya: ayat yang sudah disetorkan tidak lagi ada di mulut saya, tapi ustadznya sudah mendengar dan sudah mencatat nilainya. Melepas dari ingatan tidak menghapus apa yang sudah terjadi.
+
+Salah paham intinya: saya mengira program butuh **semua yang pernah dibuatnya** tetap ada di RAM. Tidak. Program cuma butuh **yang sedang dikerjakan sekarang**.
+
+Dan mahasiswa di lecture menanyakan hal yang sama persis: *"setiap putaran programnya mengembalikan memorinya ke sistem sehingga tidak crash?"* David jawab **Correct**.
+
+## Iterable, iterator, subscriptable
+
+David menyebut `yield` mengembalikan **iterator**, dan ini menambah satu tingkat dari yang saya tahu.
+
+| istilah | artinya | contoh |
+|---|---|---|
+| iterable | bisa dilewati `for` | list, string, set, dict, `range`, generator |
+| iterator | menyerahkan satu per satu DAN ingat posisinya | objek `map`, objek `filter`, generator |
+| generator | cara mudah membuat iterator, pakai `yield` | `versi_yield(3)` |
+
+Yang perlu dipegang: **semua iterator itu iterable, tapi tidak semua iterable itu iterator.**
+
+List itu iterable tapi bukan iterator — dia tidak ingat sampai mana, jadi bisa dilewati berulang. Generator itu iterator — ingat posisinya, makanya sekali pakai lalu `[]`.
+
+Melengkapi catatan 21 November waktu `s[0]` pada set meledak, sekarang jadi tiga kemampuan yang berdiri sendiri-sendiri:
+
+```
+iterable        bisa dilewati for
+subscriptable   bisa ditunjuk pakai [0]
+iterator        ingat posisi, sekali lewat
+```
+
+Generator itu iterable dan iterator, tapi **tidak** subscriptable.
+
+## Bukan multithreading
+
+Ada mahasiswa bertanya apakah `yield` memakai multithreading. **Multithreading** itu menjalankan beberapa pekerjaan sekaligus pada saat yang sama dengan beberapa pekerja.
+
+Jawaban David: bukan. Tidak ada pekerja kedua.
+
+```
+sheep()  jalan  ->  yield  ->  BERHENTI TOTAL
+main     jalan  ->  print  ->  minta lagi
+sheep()  lanjut dari yield tadi  ->  BERHENTI TOTAL
+```
+
+Pada satu waktu cuma ada satu yang bekerja, bergantian. `sheep()` benar-benar membeku waktu `main` jalan, bukan diam-diam bekerja di belakang. Yang dia sebut *retaining state* intinya cuma: generator menyimpan posisi.
+
+Kata *asynchronous* yang dipakai David maksudnya "hasilnya diserahkan langsung, tidak menunggu semuanya selesai" — bukan berjalan paralel. Dia sendiri menambahkan *in this sense* untuk membatasi artinya.
+
+## Penutup lecture
+
+Program terakhir David, `say.py`:
+
+```python
+import cowsay
+import pyttsx3
+
+engine = pyttsx3.init()
+this = input("What's this? ")
+cowsay.cow(this)
+engine.say(this)
+engine.runAndWait()
+```
+
+`pyttsx3` mengubah teks jadi suara. Dua baris terakhir berpasangan: `say()` cuma menitipkan kalimatnya ke antrean, `runAndWait()` yang membunyikan dan menahan program sampai suaranya habis.
+
+Yang penting: `pyttsx3` **tidak pernah diajarkan** sepanjang kursus. Tinggal `pip install`, lalu baca dokumentasinya. Delapan baris, programnya bisa bicara. Pesannya: yang dipelajari bukan cuma Python, tapi **cara mengajari diri sendiri alat baru** — pola yang sudah saya pakai sejak Figlet, fpdf, dan PIL.
+
+Dan David jujur bahwa dia sendiri bertanya ke Google atau ke teman yang lebih menguasai kalau mentok. Bekalnya bukan tahu segalanya, tapi tahu cara mencari dan bertanya.
+
+Output terakhirnya: `This was CS50.`
+
+## Kosakata
+
+| Kata/frasa | Arti dalam konteks |
+|---|---|
+| threshold | ambang batas; arti aslinya ambang pintu, garis yang kalau dilewati keadaannya berubah |
+| silly | konyol, tidak masuk akal; nadanya ringan bukan menghina |
+| right away | langsung, saat itu juga, tanpa menunggu |
+| namely | yaitu, yakni; sesudahnya selalu penyebutan yang lebih spesifik |
+| fed up (with) | muak, sudah tidak tahan; harfiahnya kekenyangan, dari feed |
+| subsequent iterations | putaran-putaran berikutnya |
+| decent | lumayan, cukup memadai; bukan luar biasa, bukan pas-pasan |
+| plumbing | perpipaan; kiasannya mekanisme teknis di balik dinding yang tidak perlu dilihat pemakainya |
+| in retrospect | kalau dilihat kembali sekarang; retro ke belakang, spect melihat |
+| omnipresent | ada di mana-mana; omni semua, present hadir |
+| versed in | mahir, menguasai; biasanya well-versed in |
+| oversimplification | penyederhanaan yang berlebihan |
+| multithreading | menjalankan beberapa pekerjaan sekaligus dengan beberapa pekerja |
+| asynchronous | hasilnya diserahkan langsung, tidak menunggu semuanya selesai |
+
+Catatan: *plumbing* itu nama lain untuk **abstraksi** yang sudah saya pelajari di Week 2 — menyembunyikan yang rumit supaya yang dipakai tetap sederhana.
+
+Kata lama yang muncul lagi: *from the get-go* (sejak awal), sudah saya catat 11 Oktober. Asalnya dari aba-aba "get set, go" di garis start.
+
+## Yang mau dicoba
+
+- Hapus `type=int` dari argparse, lalu jalankan `python train.py -n 3`.
+- Bandingkan `help(str.strip)` dengan halaman di docs.python.org.
+- Percobaan pytest: buat `periksa_angka()` lalu ganti namanya jadi `test_angka()`.
+- Jalankan `pip install mypy` pada file lama.
+- Tambahkan docstring ke fungsi lama lalu cek dengan `help()`.
+- Coba `sorted` tanpa `key` pada list berisi dictionary. Error atau jalan?
+- Tulis ulang `filter(is_gryffindor, students)` memakai list comprehension dengan `if`.
+- Coba `g[0]` pada generator, pastikan sendiri bahwa dia tidak subscriptable.
