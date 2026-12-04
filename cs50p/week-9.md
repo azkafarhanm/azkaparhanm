@@ -3272,3 +3272,107 @@ Kata lama yang muncul lagi: *from the get-go* (sejak awal), sudah saya catat 11 
 - Coba `sorted` tanpa `key` pada list berisi dictionary. Error atau jalan?
 - Tulis ulang `filter(is_gryffindor, students)` memakai list comprehension dengan `if`.
 - Coba `g[0]` pada generator, pastikan sendiri bahwa dia tidak subscriptable.
+
+---
+
+## Hari 14 – 4 Desember 2026
+
+Hari pendek. Lecture sudah tamat, jadi yang jalan cuma kuis dan pemanasan. Final project belum saya mulai, baru besok.
+
+## Kuis #33
+
+Salah satu nomor: **nomor 15, soal `.2f`, dan ini KETIGA KALINYA.** Saya jawab `0.87` padahal yang benar `0.88`.
+
+Baru hari ini mekanismenya jelas buat saya:
+
+```
+0.876
+  ^^ dua angka yang DISIMPAN  (87)
+    ^ angka ketiga yang MEMUTUSKAN (6)
+```
+
+`.2f` menyimpan dua angka di belakang koma. Angka ketiga tidak ikut tertulis, **tapi dia yang menentukan nasib angka kedua**. Karena 6 itu 5 ke atas, 7 naik jadi 8. Kalau angkanya `0.873`, yang ketiga 3 jadi 7 tetap 7.
+
+Intinya: **angka yang dibuang tetap dibaca dulu.** Itu bedanya membulatkan dan memotong.
+
+Nomor 6 soal `whom` jawabannya benar, tapi saya mengaku belum paham tes mekanisnya — jadi ini masuk pola lama saya **"jawaban benar tapi bukti belum"**, dan ini yang keempat kalinya.
+
+## who lawan whom
+
+Yang bikin saya bingung: di bahasa Indonesia tidak ada bedanya. Di bahasa Inggris kata gantinya **berubah bentuk** tergantung perannya.
+
+| yang MELAKUKAN | yang DIKENAI |
+|---|---|
+| I | me |
+| he | him |
+| she | her |
+| they | them |
+| who | whom |
+
+Saya sebenarnya sudah otomatis benar di baris 1 sampai 4 — tidak ada yang bilang "give it to he". `who` dan `whom` ikut aturan yang sama persis.
+
+Cara memakai tesnya: ubah jadi kalimat biasa, lalu isi titiknya.
+
+```
+the check returns True for ___
+
+"for he"   ->  salah di telinga
+"for him"  ->  benar        ->  jadi pakai WHOM
+```
+
+Dua contoh lagi:
+
+```
+___ wrote this code?        ->  "HE wrote it"    ->  WHO
+the student ___ I taught    ->  "I taught HIM"   ->  WHOM
+```
+
+Di contoh kedua, muridnya tidak mengajar — dia **diajar**. Dikenai, bukan melakukan.
+
+Jalan pintas: kalau tepat sebelumnya ada `for`, `to`, `with`, `of` — hampir selalu **whom**.
+
+## Pemanasan: tiga benar, dua perlu dibetulkan
+
+Nomor 1, 2, dan 5 benar penuh.
+
+**Nomor 3 — saya menyebut akibatnya, bukan isinya.** Saya jawab "generator tidak pernah menyimpan, selalu membuang setelah dipakai". Itu benar tapi belum menjawab pertanyaannya: kalau tidak menyimpan apa-apa, apa yang bikin dia bisa melanjutkan? Dua hal, dan itu yang muat dalam 200 byte:
+
+```
+resep    ->  cara membuat yang berikutnya (isi badan fungsinya)
+posisi   ->  tadi berhenti di mana
+```
+
+Tanpa posisi, dia tidak akan tahu domba berikutnya nomor berapa. Itu yang David sebut *retaining state*.
+
+**Nomor 4 — saya jawab "karena bergantian", dan itu meleset.** Bergantian menjelaskan kenapa mejanya tidak penuh, bukan kenapa tulisannya tetap terlihat. Yang menjawab itu **urutannya**, yang justru kemarin saya susun sendiri dengan benar:
+
+```
+1. domba dibuat     ->  naik ke meja
+2. domba DICETAK    ->  tulisannya keluar ke terminal
+3. domba dilepas    ->  meja kosong lagi
+```
+
+Waktu dilepas, pekerjaannya sudah selesai duluan. Ditambah satu hal: **terminal itu bukan mejanya.** Begitu tulisannya keluar, dia sudah di luar program saya.
+
+Analogi setoran saya kemarin yang pas: ayat yang sudah disetorkan tidak lagi ada di mulut, tapi ustadznya sudah mendengar dan sudah mencatat.
+
+Catatan kecil untuk nomor 5: hasil akhirnya memang sama, tapi **cara munculnya beda**. Versi list layarnya kosong terus lalu `killed`; versi `yield` dombanya mengalir sejak yang pertama. Jadi versi list kelihatan seperti hang padahal sedang bekerja.
+
+## Kosakata
+
+| Kata/frasa | Arti dalam konteks |
+|---|---|
+| who | kata ganti untuk yang MELAKUKAN (sepadan dengan he, she, they) |
+| whom | kata ganti untuk yang DIKENAI (sepadan dengan him, her, them) |
+
+## Yang mau dicoba
+
+- Hapus `type=int` dari argparse, lalu jalankan `python train.py -n 3`.
+- Bandingkan `help(str.strip)` dengan halaman di docs.python.org.
+- Percobaan pytest: buat `periksa_angka()` lalu ganti namanya jadi `test_angka()`.
+- Jalankan `pip install mypy` pada file lama.
+- Tambahkan docstring ke fungsi lama lalu cek dengan `help()`.
+- Coba `sorted` tanpa `key` pada list berisi dictionary. Error atau jalan?
+- Tulis ulang `filter(is_gryffindor, students)` memakai list comprehension dengan `if`.
+- Coba `g[0]` pada generator, pastikan sendiri bahwa dia tidak subscriptable.
+- **Mulai final project**: jawab dulu empat pertanyaannya — menerima apa, menghasilkan apa, apa yang terjadi kalau isiannya salah, dan apa versi terkecil yang sudah berguna.
