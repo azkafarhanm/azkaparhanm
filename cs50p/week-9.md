@@ -3376,3 +3376,67 @@ Catatan kecil untuk nomor 5: hasil akhirnya memang sama, tapi **cara munculnya b
 - Tulis ulang `filter(is_gryffindor, students)` memakai list comprehension dengan `if`.
 - Coba `g[0]` pada generator, pastikan sendiri bahwa dia tidak subscriptable.
 - **Mulai final project**: jawab dulu empat pertanyaannya — menerima apa, menghasilkan apa, apa yang terjadi kalau isiannya salah, dan apa versi terkecil yang sudah berguna.
+
+---
+
+## Hari 15 – 5 Desember 2026
+
+Kuis dan pemanasan. Materi lecture sudah habis, jadi sesinya lanjut ke final project — catatannya saya pisah ke `final-project.md`.
+
+## Kuis #34
+
+Salah satu nomor saja, nomor 15 soal `sys.argv[1:]`. Dan ini **bukan karena tidak paham** — begitu soalnya saya baca ulang saya langsung tahu jawabannya, jadi yang meleset ketelitiannya. Pola yang sama pernah saya kenali sendiri 6 November.
+
+Patokan slice yang perlu saya pegang supaya tidak ragu lagi:
+
+```
+argv = ['a.py', 'satu', 'dua', 'tiga']
+
+argv[1:]     ->  ['satu', 'dua', 'tiga']    buang depan saja
+argv[:-1]    ->  ['a.py', 'satu', 'dua']    buang belakang saja
+argv[1:-1]   ->  ['satu', 'dua']            buang dua-duanya
+argv[0:]     ->  semuanya
+```
+
+Kabar baiknya: **nomor 16 soal `.2f` akhirnya benar**, dan itu kemunculan keempat. Patokan mekanis yang akhirnya berhasil bukan penjelasan artinya, tapi melihat **angka ketiga**:
+
+```
+0.871  ->  0.87    angka ketiga 1, di bawah 5, tidak naik
+0.876  ->  0.88    angka ketiga 6, naik
+```
+
+Soal ini dikeluarkan dari antrean ulangan.
+
+## Pemanasan: empat-empatnya kena
+
+Satu penajaman di nomor 1. Saya sudah benar menyebut dua hal yang dipegang generator — resep dan posisi — tapi bagian "kalau salah satunya tidak ada" saya jawab terlalu umum. Jawaban yang lebih tepat:
+
+```
+tanpa RESEP    ->  tidak ada yang bisa dibuat sama sekali
+tanpa POSISI   ->  tiap diminta selalu mulai dari awal lagi,
+                   jadi next() selamanya mengeluarkan domba pertama
+```
+
+Posisi itu yang bikin dia bisa **melanjutkan**, bukan sekadar mengulang.
+
+Dan satu koreksi di nomor 4. Saya menyebut `while` sebagai contoh iterable, itu tidak nyambung:
+
+```
+for x in sesuatu   ->  "sesuatu" harus iterable
+while syarat       ->  tidak ada wadah yang dilewati sama sekali
+```
+
+`while` cuma mengulang selama syaratnya benar, dia tidak mengambil isi dari wadah mana pun. Yang berurusan dengan iterable cuma `for`.
+
+Sisanya benar, termasuk kalimat yang paling penting: **semua iterator pasti iterable, tapi tidak semua iterable itu iterator.**
+
+## Yang mau dicoba
+
+- Hapus `type=int` dari argparse, lalu jalankan `python train.py -n 3`.
+- Bandingkan `help(str.strip)` dengan halaman di docs.python.org.
+- Percobaan pytest: buat `periksa_angka()` lalu ganti namanya jadi `test_angka()`.
+- Jalankan `pip install mypy` pada file lama.
+- Tambahkan docstring ke fungsi lama lalu cek dengan `help()`.
+- Coba `sorted` tanpa `key` pada list berisi dictionary. Error atau jalan?
+- Tulis ulang `filter(is_gryffindor, students)` memakai list comprehension dengan `if`.
+- Coba `g[0]` pada generator, pastikan sendiri bahwa dia tidak subscriptable.
