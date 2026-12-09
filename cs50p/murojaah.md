@@ -17,6 +17,7 @@ Jadwal: setiap Minggu jam 05.20.
 | 9 | Einstein (Pset 0) | 15 Nov | 60 menit | check50 4/4 |
 | 10 | File Extensions (Pset 1) | 22 Nov | 90 menit | check50 14/14 |
 | 11 | Bank (Pset 1) | 29 Nov | 20 menit | check50 7/7 |
+| 12 | Coke Machine (Pset 1) | 6 Des | — | check50 7/7 |
 
 ---
 
@@ -652,3 +653,128 @@ Yang baru saya tahu: **tiap soal yang pernah di-submit punya branch sendiri** di
 - Urutan `if` dan `elif` itu bagian dari kebenaran program, bukan sekadar selera. Yang lebih khusus harus diperiksa lebih dulu.
 - Kode yang sudah di-submit tersimpan di repo `me50`, satu branch per soal.
 - Panel Timeline di VS Code menyimpan riwayat lokal, berguna untuk file yang tertimpa.
+
+---
+
+## Murojaah 12: Coke Machine, ditulis ulang dari layar kosong (6 Desember 2026)
+
+Waktu mengerjakan: belum saya catat
+
+Hasil akhir check50 7/7, tapi jalannya paling berliku dibanding murojaah-murojaah terakhir. Yang membuat lama bukan rumusnya — hitungannya cuma kurang-kurangan — tapi **di mana angka itu diurus dan apa yang dicetak**.
+
+## check50 pertama: empat merah
+
+```
+:) coke accepts 25 cents
+:) coke accepts 10 cents
+:) coke accepts 5 cents
+:( coke rejects invalid amount of cents
+    expected: 'Amount Due: 50'
+    actual:   'Amount Due: False'
+:) coke accepts continued input
+:( coke terminates at 50 cents
+    expected: 'Change Owed: 0'
+    actual:   'Amount Due: 0'
+:( coke provides correct change
+    Did not find 'Change Owed: 10' in 'Amount Due: -10'
+```
+
+Tiga merah itu ternyata satu penyakit yang sama, cuma tampak di tiga tempat: **programnya mencetak sesuatu yang bukan untuk dicetak.**
+
+## Masalah 1: False ikut tercetak
+
+Waktu koin yang dimasukkan tidak sah, function saya mengembalikan `False`. Lalu di `main` nilai itu langsung masuk ke tempat angka dan ikut tercetak:
+
+```
+Insert Coin: 40
+Amount Due: False
+Change Owed: False
+```
+
+Python tidak protes sama sekali. `False` itu nilai yang sah, jadi f-string dengan senang hati mencetaknya. **Salah tanpa error lagi** — dan bentuk barunya: bukan angkanya yang salah, tapi **nilai penanda yang bocor ke tampilan**.
+
+Pelajarannya: kalau sebuah function memakai nilai penanda untuk bilang "ditolak", yang menerima harus **memeriksa penandanya dulu**, bukan langsung memakainya sebagai angka.
+
+## Masalah 2: Amount Due jadi minus
+
+```
+Insert Coin: 25
+Amount Due: 15
+Insert Coin: 25
+Amount Due: -10
+Insert Coin:
+```
+
+Saldonya sudah lewat, tapi programnya tetap menganggap masih kurang dan terus bertanya. Sebabnya pemeriksaan "sudah cukup atau belum" letaknya **sesudah** pencetakan, jadi angka minus terlanjur keluar sebagai Amount Due.
+
+Di REPL saya mencoba dua kandidat untuk mengubah minus jadi jumlah kembalian:
+
+```
+>>> a = -15
+>>> round(a)
+-15
+>>> abs(a)
+15
+```
+
+`round` tidak ada hubungannya dengan tanda, dia cuma membulatkan. Yang membuang tandanya **`abs`**, singkatan dari absolute. Tapi yang akhirnya saya pakai bukan itu — lebih benar memeriksa dulu apakah sudah cukup, baru menghitung kembaliannya.
+
+## Masalah 3: label yang salah di akhir
+
+```
+expected: 'Change Owed: 0'
+actual:   'Amount Due: 0'
+```
+
+Begitu saldonya habis, yang harus dicetak bukan lagi "Amount Due" melainkan "Change Owed", lalu program BERHENTI. Punya saya tetap mencetak label lama dan tetap bertanya "Insert Coin:".
+
+## Dua error yang mengajari saya
+
+**`TypeError: helper() missing 1 required positional argument: 'a'`**
+
+Kursinya dua, penumpangnya satu. Ini pasangan yang sudah saya kenal dari latihan 14–15 November: kadang kursi kurang, kadang penumpang kurang.
+
+**`TypeError: cannot unpack non-iterable int object`**
+
+Ini muncul waktu saya menulis dua penampung padahal functionnya cuma menyerahkan satu angka:
+
+```python
+coin, amount = helper(...)   # functionnya cuma return satu int
+```
+
+Dan ini **menambah satu baris ke patokan error saya**, karena bunyinya beda dari yang sudah saya catat:
+
+```
+jumlahnya tidak cocok, tapi masih bisa dibongkar  ->  ValueError
+                                                      too many / not enough values
+bendanya tidak bisa dibongkar sama sekali         ->  TypeError
+                                                      cannot unpack non-iterable
+```
+
+Jadi `int` bukan "kebanyakan atau kekurangan isi" — dia memang tidak punya isi untuk dibagi. Beda sebab, beda nama error.
+
+## Spasi tetap dihitung
+
+Tiga percobaan berturut-turut sebelum hijau:
+
+```
+Change Owed:-5     tandanya masih ikut
+Change Owed:5      spasinya hilang
+Change Owed: 5     baru benar
+```
+
+check50 membandingkan karakter demi karakter, jadi satu spasi yang hilang sudah cukup untuk merah. Ini pelajaran lama dari Einstein 15 November yang muncul lagi di soal berbeda.
+
+## Beda versi lama dan murojaah
+
+Yang lama saya kerjakan seluruhnya di dalam `main`, satu loop dengan satu variabel saldo. Yang baru saya pecah jadi `main` dan satu function pembantu — dan justru pemecahan itu yang melahirkan hampir semua error hari ini, karena saya harus memutuskan **apa yang masuk, apa yang keluar, dan siapa yang mencetak.**
+
+Tapi arah itu benar, dan saya baru sadar kenapa: pemecahan yang sama persis sedang saya butuhkan di final project, di mana `main` satu-satunya yang boleh `input` dan `print`. Jadi murojaah ini sebenarnya latihan untuk project, bukan cuma mengulang soal lama.
+
+## Pelajaran
+
+- Nilai penanda seperti `False` harus **diperiksa**, bukan langsung dicetak. Kalau bocor ke layar, Python tidak akan menegur.
+- Pemeriksaan "sudah cukup atau belum" harus **mendahului** pencetakan, bukan menyusul.
+- `abs` membuang tanda, `round` membulatkan. Dua hal yang sama sekali berbeda.
+- `cannot unpack non-iterable` itu TypeError, bukan ValueError. Pembedanya: bendanya memang tidak bisa dibongkar, bukan sekadar jumlahnya meleset.
+- Memecah kode jadi function memunculkan pertanyaan baru yang tidak ada waktu semuanya di `main`: siapa yang menghitung, siapa yang mencetak.
