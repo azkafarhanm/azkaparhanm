@@ -279,3 +279,128 @@ Setelah dibetulkan, `2 passed`.
 - Langkah 4: aturan tarik lebih besar dari saldo.
 - Langkah 5: tolak bukan angka, angka minus, dan nama tidak terdaftar. Ingat `int("-5000")` berhasil.
 - Tes untuk function pemeriksa jumlah belum ada; baru setor dan tarik yang punya tes.
+
+---
+
+## Hari 5 – 9 Desember 2026 — langkah 3, data akhirnya tersimpan di file
+
+Hari ini mengerjakan langkah 3 dari spesifikasi: menyimpan ke file dan membacanya lagi waktu program mulai. Sampai kemarin saldo masih hilang tiap program ditutup, karena semuanya cuma hidup di RAM.
+
+Formatnya saya pilih **CSV**, dua kolom: `name` dan `balance`. Alasannya datanya memang berbentuk tabel, nama dan saldo, tidak ada yang bersarang.
+
+## Dua cara menyimpan, saya pilih yang mana
+
+Duck menawarkan dua pendekatan dan menyuruh saya memilih sendiri:
+
+```
+baca sekali di awal, kerja di memori, tulis sekali di akhir
+baca dan tulis setiap aksi
+```
+
+Saya pilih yang kedua, karena terasa lebih mudah diikuti: setiap selesai setor atau tarik, langsung disimpan. Jadi tidak ada keadaan "sudah berubah tapi belum tersimpan".
+
+Yang saya simpulkan sendiri waktu ditanya: setor dan tarik itu **mengubah**, jadi harus menulis. Lihat saldo cuma **membaca**, tidak perlu menulis apa-apa. Menambah nama baru juga menulis.
+
+Dan untuk menyimpannya pakai mode `w`, bukan `a`. `w` menimpa seluruh isi file dengan data terbaru, `a` menambahkan di bawah. Karena yang saya simpan itu keadaan terakhir, bukan riwayat, yang cocok `w`.
+
+## Mode default open ternyata "r"
+
+Saya sempat menjawab default-nya `None`. Salah. Default `open()` itu `"r"`, artinya read. Jadi waktu cuma mau membaca, mode-nya memang tidak perlu ditulis.
+
+## newline="" itu untuk apa
+
+Kalau tidak dipakai, muncul **baris kosong ekstra** di antara data waktu menulis CSV. Ini yang dianjurkan dokumentasi untuk file CSV.
+
+## DictWriter dan DictReader
+
+| yang dipakai | tugasnya |
+|---|---|
+| `fieldnames` | daftar nama kolom |
+| `writeheader()` | menulis baris judul, isinya otomatis dari fieldnames |
+| `writerow()` | menulis SATU baris |
+| `writerows()` | menulis BANYAK baris sekaligus |
+| `DictReader` | pasangannya untuk membaca, hasilnya tiap baris jadi dictionary |
+
+Satu hal yang saya belum selesaikan: `writerow` butuh satu dictionary berbentuk `{"name": ..., "balance": ...}`, sedangkan dictionary saya bentuknya `{nama: saldo}`. Dua bentuk itu tidak sama, jadi harus diubah dulu.
+
+## Salah indentasi: menulis ke file yang sudah ditutup
+
+Kesalahan pertama hari ini. `writer` saya buat di dalam blok `with`, tapi `writeheader()` dan `writerow()` saya taruh di luar blok itu.
+
+Yang Duck tanyakan: apa yang terjadi pada file begitu keluar dari blok `with`? Filenya sudah ditutup. Menulis ke file yang sudah ditutup tentu tidak bisa.
+
+Jadi indentasi di sini bukan soal rapi-rapian. Posisi barisnya yang menentukan filenya masih terbuka atau tidak.
+
+## Salah urutan: file menyimpan angka yang lama
+
+Ini temuan yang paling berharga hari ini, dan **tidak ada errornya sama sekali**.
+
+Saya setor 5000 ke ali, layar menunjukkan `ali: 55000`, tapi isi `balance.csv` tetap 50000. Saya kira penyimpanannya rusak.
+
+Ternyata urutannya yang salah. Saya memanggil penyimpanan ke CSV **sebelum** setornya terjadi:
+
+```
+tulis ke file   ->  saldo masih yang lama
+setor           ->  saldo berubah di memori
+program selesai ->  yang di file tidak pernah ikut berubah
+```
+
+Yang benar: menyimpan itu paling akhir, sesudah saldonya berubah.
+
+Masuk daftar **"salah tanpa error"** saya, dan sekarang daftarnya makin panjang. Programnya jalan, tidak ada tanda apa pun bahwa ada yang keliru, hasilnya saja salah.
+
+## Dictionary yang di-hardcode mengalahkan file
+
+Pertanyaan saya sendiri ke Duck: kalau nominal aslinya ada di CSV, sedangkan di kode Python saldonya masih ditulis tangan `{"ali": 50000}`, bagaimana cara menyinkronkannya?
+
+Jawabannya: tidak perlu disinkronkan. Yang di-hardcode itu yang dibuang. **File CSV-nya yang jadi sumber kebenaran**, dan dictionary-nya dibangun dari isi file itu waktu program mulai. Kalau keduanya ada, yang di kode akan selalu menang dan menimpa yang di file setiap program dijalankan.
+
+## `{a, b}` itu set, bukan dictionary
+
+Waktu membangun dictionary dari hasil pembacaan, saya tulis `{row['name'], row['balance']}` dan mengira itu dictionary karena ada kurung kurawal.
+
+Saya buktikan sendiri dengan `print(type(...))`, hasilnya `<class 'set'>`.
+
+```
+{a, b}      ->  set, tidak ada titik dua
+{a: b}      ->  dictionary
+a, b        ->  tuple
+```
+
+Yang membedakan dictionary itu **titik duanya**, bukan kurung kurawalnya. Ini patokan lama saya lagi: kalau ragu, `type()` yang memutuskan, bukan tebakan dari bentuknya.
+
+## Menimpa lagi, bukan mengisi laci
+
+Dan masih di baris yang sama, kesalahan kedua: `balance = ...` ditaruh di dalam loop. Setiap putaran dictionary-nya dibuat ulang, jadi yang tersisa cuma baris terakhir.
+
+Ini **persis pelajaran Hari 3** yang terulang, cuma tempatnya pindah:
+
+```
+balance = ...        ->  MENGGANTI seluruh isinya
+balance[key] = ...   ->  MENGISI satu laci, yang lain tetap
+```
+
+Saya juga sempat menulis `row['name'] = row['balance']`, dan itu malah mengubah isi `row`, bukan mengisi `balance` sama sekali.
+
+## Angka dari CSV itu teks
+
+Terakhir, yang hampir saya lewatkan: semua yang dibaca dari CSV itu **string**, termasuk saldonya. Kalau langsung dipakai menghitung, `+` tidak akan menjumlahkan.
+
+Jadi waktu memasukkannya ke dictionary, dibungkus `int()` dulu.
+
+## Cara menyisipkan print tanpa merusak kode panjang
+
+Pertanyaan saya: kodenya sudah panjang, apa harus dikomentari dulu semua supaya bisa mengecek satu hal?
+
+Tidak perlu. Cukup **sisipkan satu `print(type(...))` sementara** tepat sesudah baris yang mau diperiksa, jalankan, lalu hapus. Ada juga `debug50` yang bisa berhenti di satu baris tanpa mengubah kode sama sekali, tapi untuk sekadar mengecek tipe, satu baris print jauh lebih cepat.
+
+Ini penanda `print` yang sama yang sudah berkali-kali menolong saya sejak Week 5.
+
+## Yang mau dicoba
+
+- Penyimpanannya masih menulis **satu baris saja** dengan mode `w`. Artinya nama-nama lain di file akan terhapus. Harus menulis semua isi dictionary, bukan satu nama.
+- Bentuk `{nama: saldo}` masih perlu diubah jadi `{"name": ..., "balance": ...}` supaya cocok dengan fieldnames.
+- Kalau filenya belum ada sama sekali, program akan error waktu mencoba membacanya. Belum ada antisipasinya.
+- Menu pilihan 4 (tambah nama baru) belum ada isinya.
+- `raise TypeError` untuk nama yang tidak terdaftar perlu ditinjau ulang — nama yang salah itu tetap string, jenisnya benar.
+- Langkah 4 dan 5 spesifikasi, tes untuk function pemeriksa jumlah, dan README.
