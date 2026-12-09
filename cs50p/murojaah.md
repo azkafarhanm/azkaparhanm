@@ -17,7 +17,7 @@ Jadwal: setiap Minggu jam 05.20.
 | 9 | Einstein (Pset 0) | 15 Nov | 60 menit | check50 4/4 |
 | 10 | File Extensions (Pset 1) | 22 Nov | 90 menit | check50 14/14 |
 | 11 | Bank (Pset 1) | 29 Nov | 20 menit | check50 7/7 |
-| 12 | Coke Machine (Pset 1) | 6 Des | — | check50 7/7 |
+| 12 | Coke Machine (Pset 1) | 6 Des | 60 menit | check50 7/7 |
 
 ---
 
@@ -658,7 +658,7 @@ Yang baru saya tahu: **tiap soal yang pernah di-submit punya branch sendiri** di
 
 ## Murojaah 12: Coke Machine, ditulis ulang dari layar kosong (6 Desember 2026)
 
-Waktu mengerjakan: belum saya catat
+Waktu mengerjakan: 60 menit
 
 Hasil akhir check50 7/7, tapi jalannya paling berliku dibanding murojaah-murojaah terakhir. Yang membuat lama bukan rumusnya — hitungannya cuma kurang-kurangan — tapi **di mana angka itu diurus dan apa yang dicetak**.
 
