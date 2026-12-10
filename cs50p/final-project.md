@@ -404,3 +404,184 @@ Ini penanda `print` yang sama yang sudah berkali-kali menolong saya sejak Week 5
 - Menu pilihan 4 (tambah nama baru) belum ada isinya.
 - `raise TypeError` untuk nama yang tidak terdaftar perlu ditinjau ulang — nama yang salah itu tetap string, jenisnya benar.
 - Langkah 4 dan 5 spesifikasi, tes untuk function pemeriksa jumlah, dan README.
+
+---
+
+## Hari 6 – 10 Desember 2026 — merapikan, dan satu function yang lama tidak jadi-jadi
+
+Hari ini tidak menambah fitur besar, tapi banyak yang dibereskan dari daftar kekurangan kemarin. Dan satu bagian kecil — pemeriksa jumlah uang — memakan waktu paling lama, karena saya salah tiga kali berturut-turut dengan sebab yang berbeda-beda.
+
+## Yang beres hari ini
+
+```
+nama file lewat sys.argv, tidak lagi dipaku "balance.csv"
+guardrail: terlalu sedikit, terlalu banyak, bukan .csv
+file belum ada ditangani os.path.exists
+nama baru ikut di-lower()
+pilihan asing dijawab, tidak lagi diam
+data_csv menerima nama file lewat PARAMETER
+pemeriksaan angka dikumpulkan jadi satu function
+```
+
+## Guardrail sys.argv, polanya sudah pernah saya pakai
+
+Tiga pemeriksaan di paling atas `main`, sebelum file apa pun disentuh: jumlah argumen kurang, jumlah argumen lebih, dan nama file tidak berakhiran `.csv`. Semuanya pakai `sys.exit` dengan pesan.
+
+Ini pola Lines of Code di Pset 6 tanggal 24 Oktober, cuma soalnya berbeda. Periksa dulu, berhenti kalau salah, dan baru sesudah itu program yang sebenarnya mulai.
+
+## Mode "w" di awal program menghapus data tiap kali dijalankan
+
+Waktu menangani "file belum ada", saya buat file kosong dulu di awal `main`. Tapi saya menaruhnya tanpa syarat, jadi dia jalan **setiap kali** program dibuka.
+
+Akibatnya: saya menambahkan nama azko, tersimpan, lalu saya jalankan lagi untuk menyetor — azko hilang. Mode `w` mengosongkan file yang sudah ada, dan itu terjadi sebelum pembacaan.
+
+Obatnya `os.path.exists`: buat file kosong **hanya kalau** memang belum ada.
+
+```
+file belum ada  ->  buat kosong, lalu baca (hasilnya dictionary kosong)
+file sudah ada  ->  langsung baca
+```
+
+## UnboundLocalError lagi, dan kali ini di luar function
+
+Sempat saya taruh penulisan ke file di atas `try`, padahal `balance` baru dibuat di dalam `try`. Hasilnya:
+
+```
+UnboundLocalError: cannot access local variable 'balance'
+where it is not associated with a value
+```
+
+Patokan dari Week 9 terbukti lagi: namanya **ada** sebagai lokal, tapi belum diisi. Dan memang hanya bisa terjadi di dalam function — ini di dalam `main`.
+
+Pertanyaan yang menyelesaikannya bukan soal error-nya, tapi soal niatnya: saya mau **membuat file**, bukan **mengisi file**. Begitu itu jelas, isi bloknya memang tidak perlu apa-apa.
+
+## data_csv mengambil sendiri dari luar
+
+Kesalahan rancangan, bukan error. `data_csv` menerima dictionary lewat parameter, tapi nama filenya dia ambil sendiri dari `sys.argv[1]`.
+
+Akibatnya function itu **tidak bisa dites**, karena waktu pytest yang menjalankan, isi `sys.argv` bukan nama file saya.
+
+Ini pelajaran yang sama dengan Seasons tanggal 17 November, waktu `convert` memanggil `date.today()` sendiri lalu tesnya jadi bom waktu. Dan sama dengan Hari 3 project ini, waktu saldo harus lewat parameter. Bentuknya beda-beda, intinya satu: **yang dibutuhkan function harus masuk lewat pintu depan.**
+
+Nama parameternya sempat saya tulis `argv`, lalu diperbaiki jadi `filename` — `argv` itu seluruh daftar argumen, sedangkan yang masuk cuma satu nama file.
+
+## Pemeriksa jumlah: tiga kali salah
+
+Ini bagian yang paling lama. Aturannya ada tiga: bukan angka, angka minus, angka nol. Tujuannya mengumpulkan ketiganya ke satu function supaya bisa dites.
+
+**Salah pertama: `input()` ikut masuk ke dalam function.** Itu justru membatalkan seluruh tujuannya, karena pytest tidak bisa mengetik ke `input()`. Yang pindah cuma `int()`-nya.
+
+**Salah kedua: `int()` masih di main, cuma pindah ke dalam kurung.**
+
+```
+catch_error(int(input("Deposit: ")))
+```
+
+Python menyelesaikan kurung paling dalam dulu, jadi urutannya:
+
+```
+input()      ->  "lima"
+int("lima")  ->  meledak DI SINI, masih di main
+catch_error  ->  tidak pernah sempat dipanggil
+```
+
+Petunjuknya ada di terminal: pesannya tidak berubah sama sekali.
+
+**Salah ketiga: `if not int(n)` saya kira memeriksa "bukan angka".** Ternyata bukan. `not int(...)` cuma bernilai True kalau angkanya **nol**, jadi baris itu mengerjakan hal yang sama dengan `n <= 0` di bawahnya. Yang menolak `"lima"` itu `int()` sendiri, bukan `not`.
+
+Dan hasil konversinya terbuang karena tidak ditampung — `int(n)` tidak mengubah `n`, pelajaran lama sejak 6 Oktober.
+
+## except yang cuma print, dan None yang keempat kalinya
+
+Setelah `int()` masuk ke dalam, saya bungkus `try/except` lalu di dalam `except` saya **print** pesan sendiri. Hasilnya dua pesan sekaligus:
+
+```
+Must be integer not string
+int() argument must be a string, a bytes-like object
+or a real number, not 'NoneType'
+```
+
+Telusurannya:
+
+```
+int("lima") gagal              ->  ValueError
+except menangkap, lalu print   ->  pesan pertama
+function habis tanpa return    ->  menyerahkan None
+deposit menerima None
+int(None)                      ->  TypeError, pesan kedua
+```
+
+Jadi pesan kedua itu akibat dari pesan pertama. Pembedaan yang saya dapat:
+
+```
+raise  ->  menghentikan, error merambat naik
+print  ->  memberi tahu, lalu program JALAN TERUS
+```
+
+Saya menangkap error-nya, memberi tahu pemakai, lalu programnya melanjutkan seolah tidak terjadi apa-apa — padahal tidak ada angka yang dihasilkan. Dan jalur `except` tidak punya `return`, jadi hasilnya `None`.
+
+Ini **keempat kalinya** bentuk yang sama: `shuffle` jadi None, `hello.py` yang print bukan return, `square` yang cuma mencetak, sekarang `except` yang cuma print.
+
+Satu konfirmasi kecil yang menyenangkan: pesan keduanya `TypeError`, bukan ValueError. `None` itu salah **jenis**. Aturan 18 November terbukti lagi.
+
+## try/except itu sendiri percabangannya
+
+Pertanyaan saya: untuk mendeteksi "ini bukan angka", perlu `if` dulu tidak?
+
+Tidak perlu.
+
+```
+try     ->  jalur kalau konversinya BERHASIL
+except  ->  jalur kalau konversinya GAGAL
+```
+
+Yang mendeteksi itu `int()` sendiri. Dan `raise` tidak bisa ditaruh langsung di bawah `n = int(n)`, karena baris itu cuma jalan kalau konversinya berhasil — setiap angka sah pun akan ikut ditolak.
+
+Alasan tidak memakai `if` untuk memeriksa dulu itu **Pythonic**, catatan saya 5 Oktober: coba dulu lalu tangkap kalau gagal. Tidak ada satu pembanding sederhana yang bisa menjawab "teks ini angka atau bukan" untuk semua kasus — minus, spasi di ujung, titik desimal, semuanya punya celah. `int()` sudah tahu semua aturannya.
+
+## raise telanjang lawan raise bernama
+
+```
+raise ValueError("pesanku")  ->  error BARU, dengan pesan saya
+raise                        ->  melempar ULANG yang tadi, pesannya tetap milik Python
+```
+
+`raise` telanjang sah, tapi cuma di dalam `except`. Karena tujuan saya mengganti pesannya, yang dipakai bentuk pertama.
+
+Dan nama sesudah `except` itu urusan yang berbeda dari nama sesudah `raise`:
+
+```
+except <nama>  ->  error APA yang saya tangani
+raise <nama>   ->  error APA yang saya laporkan ke atas
+```
+
+Dua keputusan terpisah, tidak harus sama.
+
+## except telanjang: ditolak
+
+Saya sempat mengusulkan `except:` tanpa nama supaya seragam dan enak dibaca. Ternyata itu jebakan yang sudah dua kali ada di catatan saya.
+
+`except:` menangkap **semuanya** — termasuk salah ketik nama saya sendiri (`NameError`) dan Ctrl+C waktu saya mau menghentikan program. Semuanya ditelan jadi satu pesan, dan petunjuk letak kesalahannya hilang.
+
+Catatan 8 Oktober: jangan menangkap NameError. Catatan 8 Desember: `except` yang terlalu lebar menyembunyikan traceback. Ini bentuk paling lebar dari keduanya.
+
+Dan premis "supaya konsisten" itu sendiri keliru, karena dua nama itu menjawab pertanyaan yang berbeda.
+
+## Kosakata
+
+| Kata/frasa | Arti dalam konteks |
+|---|---|
+| guardrail | pagar pengaman; pemeriksaan di depan sebelum program yang sebenarnya jalan |
+| re-raise | melempar ulang error yang baru saja ditangkap |
+| validate | memeriksa apakah isiannya sah |
+
+## Yang mau dicoba
+
+- Ganti nama `catch_error` jadi `check_amount` — dia tidak menangkap error, dia memeriksa jumlah dan mengubah teks jadi angka.
+- Putuskan pemeriksaan kedua di `deposit` dan `withdraw`: dibuang, atau dibiarkan sebagai pelindung. Kalau dibiarkan, **samakan urutannya** — sekarang `deposit` memeriksa nama dulu, `withdraw` memeriksa angka dulu.
+- Membaca file masih menempel di `main`, belum jadi function. Menulis sudah punya, membaca belum.
+- `data_csv` tetap jalan di pilihan 3 dan di `else`, padahal tidak ada yang berubah.
+- Dua komentar masih bahasa Indonesia.
+- `b.get(n)` sesudah penjaga `if n not in b` itu mubazir; di titik itu namanya pasti ada.
+- **`test_project.py` belum ada sama sekali.** Tiga function wajibnya sudah siap dites.
+- README.md.
