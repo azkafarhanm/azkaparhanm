@@ -585,3 +585,218 @@ Dan premis "supaya konsisten" itu sendiri keliru, karena dua nama itu menjawab p
 - `b.get(n)` sesudah penjaga `if n not in b` itu mubazir; di titik itu namanya pasti ada.
 - **`test_project.py` belum ada sama sekali.** Tiga function wajibnya sudah siap dites.
 - README.md.
+
+---
+
+## Hari 7 – 11 Desember 2026 — project.py selesai, dan dua kali hijau palsu
+
+Hari terpanjang sejauh ini. Tidak ada pemanasan, langsung project dari pagi. Hasilnya `project.py` dan `test_project.py` selesai, tinggal README.
+
+Dua kali hari ini pytest saya hijau padahal programnya rusak. Itu pelajaran terbesarnya.
+
+## Pemeriksaan yang memberi rasa aman palsu
+
+```
+def deposit(a, b, n):
+    check_amount(a)      <- hasilnya tidak ditampung
+```
+
+Kelihatannya `deposit` terlindungi. Padahal kalau dia dikirimi teks, `check_amount` memang memeriksanya dan lolos, tapi `a` tetap teks karena hasilnya dibuang — lalu meledak satu baris di bawahnya waktu dijumlahkan.
+
+Jadi penjaganya lewat, programnya tetap gagal. Memeriksa tanpa menampung itu bukan perlindungan.
+
+## Keputusan: siapa yang bertanggung jawab atas angka bersih
+
+Dua pilihan yang sama-sama sah, dan saya harus memilih satu:
+
+```
+check_amount di main saja      satu aturan satu tempat
+                               deposit terima angka, kontraknya jelas
+
+check_amount juga di deposit   function melindungi dirinya sendiri
+                               tapi aturan yang sama ada di dua tempat
+```
+
+Saya pilih yang pertama. `main` yang berurusan dengan manusia, `check_amount` yang membersihkan, `deposit` dan `withdraw` menerima yang sudah bersih lalu langsung berhitung.
+
+Yang sempat membuat saya ragu: "kalau dites kan tidak lewat `main`, berarti tidak ada yang membersihkan". Ternyata itu salah paham — **di dalam tes tidak ada pemakai yang bisa salah ketik.** Nilainya saya sendiri yang menulis, sengaja. Kalau saya mengirim `-5000`, itu karena saya memang mau tahu apa yang terjadi.
+
+Akibatnya pembagian tesnya jadi rapi:
+
+```
+tolak minus, nol, bukan angka   ->  milik check_amount
+5000 + 2000 = 7000, nama asing  ->  milik deposit
+tarik melebihi saldo            ->  milik withdraw
+```
+
+## choice tidak perlu diubah jadi angka
+
+Pertanyaan yang menyelesaikan satu masalah sekaligus: untuk apa `choice` dikonversi? Saya tidak menghitung apa pun dengannya, cuma membandingkan.
+
+```
+choice == 1     perlu int() dulu, dan int() bisa meledak
+choice == "1"   tidak perlu konversi sama sekali
+```
+
+Begitu `int()` dibuang, tidak ada lagi yang bisa meledak di situ. Ketik `lima`, ketik `7`, ketik apa pun — semuanya tidak cocok dengan pilihan mana pun lalu jatuh ke `else`. Dua jenis kesalahan jadi satu.
+
+## Hijau palsu pertama: tes yang menolak karena alasan yang salah
+
+```
+withdraw(6000, {"ali": 5000}, "alif")
+```
+
+Maksud saya menguji "tarik melebihi saldo". Tapi `alif` tidak terdaftar, jadi yang melempar itu penjaga nama di baris atas, dan **aturan saldo tidak pernah kebagian giliran**. Tesnya lolos, aturan yang saya kira diuji tidak pernah disentuh.
+
+Patokan saya sendiri dari 30 November berlaku lagi: *kalau sebuah percobaan bisa dijelaskan tanpa satu baris di dalamnya, berarti baris itu yang sebenarnya jadi buktinya.*
+
+## Hijau palsu kedua: baris penyimpan yang hilang
+
+Waktu merapikan `deposit`, baris `b[n] = total` ikut terbuang. Jadi:
+
+```
+total = b[n] + a    menghitung
+                    (baris penyimpan HILANG)
+return f"..."       melaporkan angka yang tidak pernah disimpan
+```
+
+Layar bilang `ali: 10000`, dictionary tetap 5000, lalu file ikut menyimpan 5000.
+
+Dan pytest **tetap hijau**, karena tes saya cuma memeriksa kalimat yang dikembalikan. Padahal `deposit` mengerjakan dua hal: mengubah dictionary dan melaporkan. Yang kedua saja yang diuji.
+
+Pelajarannya: kalau sebuah function punya efek di luar nilai yang dikembalikan, efeknya harus punya tesnya sendiri. Dictionary-nya diberi nama dulu di dalam tes, lalu diperiksa sesudah function dipanggil.
+
+## b.get(n) sesudah penjaga
+
+Bukan bug, tapi menyesatkan:
+
+```
+if n not in b:
+    raise ...
+total = b.get(n) + a    <- di titik ini namanya PASTI ada
+```
+
+`.get()` dipakai kalau kita siap menerima kosong. Di situ sudah dipastikan tidak kosong, jadi `b[n]` lebih jujur. Dan kalau penjaganya suatu saat berubah, `b[n]` meledak jelas dengan `KeyError`, sedangkan `.get()` diam lalu meledak satu baris kemudian sebagai `NoneType` — persis yang saya tabrak Hari 3.
+
+Yang saya tanyakan dan ternyata bukan redundant: penjaganya sendiri. Dia mengerjakan dua hal yang tidak bisa dikerjakan `b[n]`:
+
+```
+tanpa penjaga   KeyError: 'alif'  ->  tidak tertangkap except saya, program mati
+dengan penjaga  ValueError        ->  tertangkap, pesannya bahasa manusia
+```
+
+## Bentuk ringkas yang saya tolak
+
+Dua baris hitung-lalu-simpan bisa dipadatkan jadi `b[n] += a`. Saya memilih tetap memakai variabel bernama, karena lebih jelas dibaca. Rambu untuk nanti: jangan tertukar jadi `=+`, itu jebakan Little Professor 15 Oktober yang tidak error sama sekali.
+
+## Nama function dan pasangannya
+
+`data_csv` diganti jadi `save_balance`. Function itu mengerjakan sesuatu, jadi namanya kata kerja, dan kata kerjanya harus menyebut arahnya — menulis, bukan membaca. Pasangannya `load_balance`.
+
+```
+save_balance(b, filename)   menerima dictionary + nama file  ->  menulis
+load_balance(filename)      menerima nama file               ->  mengembalikan dictionary
+```
+
+Dua nama yang arahnya berlawanan bikin kodenya langsung terbaca.
+
+## Letak, bukan urutan
+
+Saya kira `save_balance` yang ikut jalan di pilihan 3 bisa diperbaiki dengan menukar urutan cabangnya. Ternyata tidak ada hubungannya: dia ada **di luar seluruh blok if**, jadi jalan sesudah cabang mana pun. Yang menentukan letaknya di dalam atau di luar cabang, bukan urutannya.
+
+Jadi panggilannya dipindah ke tiga cabang yang mengubah data. Pilihan 3 cuma membaca, `else` tidak terjadi apa-apa.
+
+## Kesalahan lama yang terulang untuk ketiga kalinya
+
+`load_balance` versi pertama saya tulis tanpa parameter, mengambil sendiri `sys.argv[1]` dari dalam. Padahal kemarin saya baru memperbaiki hal yang sama persis di `save_balance`, dan sebelumnya di Seasons 17 November waktu `convert` memanggil `date.today()` sendiri.
+
+Bentuknya beda-beda, intinya satu: **yang dibutuhkan function harus masuk lewat pintu depan.** Kalau tidak, dia tidak bisa dites.
+
+Janggalnya juga kelihatan kalau dibaca berdampingan — satu menerima nama file, satu mengambil sendiri, padahal sepasang.
+
+## None untuk kelima kalinya
+
+```
+def load_balance(filename):
+    try:
+        ...                      <- tidak ada return di jalur ini
+    except FileNotFoundError:
+        return balance           <- return cuma di jalur GAGAL
+```
+
+Jadi kalau filenya **ada** — keadaan yang terjadi hampir setiap saat — function ini selesai tanpa `return` dan menyerahkan `None`. Lalu `balance = None`, dan `if n not in None` meledak.
+
+Daftar None saya sekarang: `shuffle`, `hello.py`, `square`, `except` yang cuma print, dan sekarang `return` yang cuma dipasang di satu cabang.
+
+Dan lagi-lagi pytest hijau, karena `load_balance` tidak punya satu pun tes.
+
+## File yang belum ada: dijawab, bukan diperingatkan
+
+Saya sempat mengira cukup `print` peringatan di dalam `except`. Salah, dan itu kembali ke jebakan yang sama:
+
+```
+cuma print  ->  function tidak menyerahkan apa-apa, hasilnya None
+return {}   ->  main dapat dictionary kosong, menu tetap jalan
+```
+
+Dan dari sisi pemakainya: file belum ada itu **keadaan normal** untuk orang yang baru pertama kali menjalankan program, bukan kesalahan. Tidak ada yang perlu diperingatkan.
+
+Saya juga sempat berpikir memanggil `save_balance` duluan supaya filenya tercipta. Itu justru bug 10 Desember kemarin — mode `"w"` mengosongkan file yang sudah ada, dan semua saldo hilang tiap program dibuka.
+
+## Kenapa except-nya di load_balance, bukan di main
+
+Errornya sebenarnya merambat naik sampai ke `try` milik `main`. Tapi `except` saya cuma `TypeError` dan `ValueError`, jadi `FileNotFoundError` lewat begitu saja. Programnya mati bukan karena tidak ada `try`, tapi karena **tidak ada `except` yang cocok**.
+
+Dan yang tahu harus berbuat apa saat filenya tidak ada itu function pembacanya sendiri — dia yang bisa menjawab "berarti datanya kosong". `main` cuma bisa mencetak pesan.
+
+Setelah itu `os.path.exists` dan `import os` dihapus, tiga hal berkurang dan satu `except` bertambah.
+
+## Dua rapian terakhir di load_balance
+
+`balance = {}` dipindah ke **atas** `try`. Sebelumnya dia lahir di dalam `try`, dan walaupun aman karena barisnya paling atas, `except`-nya jadi bergantung pada baris yang ada di dalam `try` — kalau urutannya bergeser sedikit, kena `UnboundLocalError`.
+
+Lalu dua `return balance` yang isinya sama persis disatukan jadi satu di paling bawah, `except`-nya cukup `pass`. Satu jalan keluar, dan `pass` menyatakan dengan jelas: filenya tidak ada, dan itu memang tidak apa-apa.
+
+## Dua percobaan penutup
+
+```
+python project.py balance.csv   (file lama, pilih 3)   ->  ali: 69000
+python project.py baru.csv      (file baru, pilih 4)   ->  azka tersimpan
+```
+
+Dua-duanya jalan. `project.py` selesai.
+
+## Komentar: tulis KENAPA
+
+Komentar yang mengulang isi barisnya tidak menambah apa-apa. Yang berharga dibaca berbulan-bulan lagi itu **keputusan**, karena kode tidak bisa menceritakan alasannya sendiri.
+
+Lima yang akhirnya saya tulis: kenapa file yang belum ada dijawab data kosong, kenapa `check_amount` menerima teks, kenapa `deposit` mempercayai angkanya, kenapa `save_balance` memakai mode `"w"`, dan kenapa penyimpanan cuma di cabang yang mengubah.
+
+Kesalahan kecil yang lucu: dua instruksi perbaikan ikut tersalin jadi komentar (`# Move it closer to the branch:`). Komentar itu untuk pembaca kodenya, bukan catatan untuk diri sendiri.
+
+## README: masalahnya bukan grammar
+
+Draf pertama saya tulis dengan bantuan DeepL. Grammar-nya benar, tapi **ragamnya lisan** — karena saya mendikte, dan DeepL menerjemahkan dengan setia termasuk kebiasaan bicara saya. Kata "kayak gitu" jadi "like that" dan muncul belasan kali.
+
+Itu yang tidak bisa diperbaiki alat terjemahan: dia menerjemahkan persis apa yang saya ucapkan, bukan memutuskan mana yang perlu ditulis.
+
+Kesalahan isi yang masih harus saya betulkan:
+
+```
+nama function salah      "set balance" dan "check mounts"
+load_balance disebut membuat file   padahal cuma membaca
+argumen disebut ada dua             padahal pemakai cuma mengetik satu
+alasan "w" terbalik                 yang disimpan keadaan terakhir, bukan riwayat
+check_amount belum diuraikan        ditulis "six functions", yang dijelaskan lima
+tes bukan angka ditulis terbalik    yang ditolak teks yang BUKAN angka
+```
+
+Pelajarannya sama dengan kode dari Duck: hasil alat bantu itu **dibaca ulang, bukan langsung ditempel.**
+
+## Yang mau dicoba
+
+- Betulkan enam kesalahan isi di README.
+- Buang sisa "like that", dan kalimat yang diawali "So", "Well", "Yes".
+- Tambahkan judul bagian: How to use, Functions, Tests, Design decisions.
+- Ambil bahan bagian Design decisions dari catatan harian ini, karena alasannya sudah tertulis semua di sini.
+- Video demo, lalu submit.
