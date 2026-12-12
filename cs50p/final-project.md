@@ -793,10 +793,96 @@ tes bukan angka ditulis terbalik    yang ditolak teks yang BUKAN angka
 
 Pelajarannya sama dengan kode dari Duck: hasil alat bantu itu **dibaca ulang, bukan langsung ditempel.**
 
-## Yang mau dicoba
+---
 
-- Betulkan enam kesalahan isi di README.
-- Buang sisa "like that", dan kalimat yang diawali "So", "Well", "Yes".
-- Tambahkan judul bagian: How to use, Functions, Tests, Design decisions.
-- Ambil bahan bagian Design decisions dari catatan harian ini, karena alasannya sudah tertulis semua di sini.
-- Video demo, lalu submit.
+# Hari 8 - 12 Desember
+
+Hari terakhir. Tidak ada kode baru yang saya tulis, tapi justru di sini saya menemukan hal yang paling penting: **terkirim itu bukan berarti lulus.**
+
+## requirements.txt yang hampir ketinggalan
+
+Waktu saya baca ulang spesifikasi CS50, ada satu file yang sama sekali belum saya buat: `requirements.txt`. Project saya cuma memakai `csv` dan `sys`, dan dua-duanya sudah bawaan Python, jadi isinya memang kosong. Tapi filenya tetap harus ada.
+
+Membuatnya dari terminal:
+
+```
+touch requirements.txt
+```
+
+Pelajarannya: daftar syarat itu dibaca ulang satu per satu sebelum menyetor, bukan diingat-ingat. Sama seperti sebelum setoran hafalan, saya cek dulu batas ayatnya di catatan, bukan mengandalkan ingatan.
+
+## Video demo
+
+Syarat videonya saya catat biar tidak salah lagi:
+
+```
+durasi            maksimal 3 menit
+slide pembuka     judul project, nama, username GitHub dan edX, kota, negara, tanggal
+upload            YouTube, pilih UNLISTED, bukan private
+```
+
+Saya sempat salah paham soal *unlisted* dan *private*. Yang *private* cuma bisa dibuka oleh saya sendiri, jadi pemeriksa tidak akan bisa melihat apa pun. Saya cek ulang lewat jendela incognito, dan videonya memang terbuka. Durasi akhir 1 menit 39 detik.
+
+## Submit
+
+```
+submit50 cs50/problems/2022/python/project
+```
+
+Setelah itu repo `me50/azkafarhanm` sudah berisi README.md, project.py, test_project.py, requirements.txt, dan file CSV-nya.
+
+Lalu formulir video, lalu buka cs50.me/cs50p supaya penilaiannya jalan.
+
+## Yang bikin kaget: gradebook
+
+Begitu gradebook terbuka, ada tiga yang belum tercentang:
+
+```
+Week 1    Meal Time
+Week 4    Adieu, Adieu
+Week 5    Re-requesting a Vanity Plate
+```
+
+Padahal di `me50` cabangnya ada semua. Artinya ketiganya **memang pernah saya kirim**, tapi waktu dikirim `check50` belum hijau. Jadi masuk, tapi tidak dinilai.
+
+Ini yang saya sebut terkirim bukan berarti lulus. Seperti setoran yang sudah saya baca di depan ustadz tapi belum lolos karena masih ada yang keliru - tercatat hadir, nilainya belum ada.
+
+Saya jalankan ulang `check50` satu per satu:
+
+```
+meal      semua hijau
+adieu     semua hijau
+plates    sempat gagal
+```
+
+Yang `plates` keluar pesan:
+
+```
+You seem to be missing these required files: test_plates.py
+```
+
+Saya bingung karena file tesnya jelas sudah saya buat. Ternyata saya menjalankannya dari folder `plates`, padahal file tesnya ada di folder `test_plates`. Setelah pindah folder, hijau.
+
+```
+cd ../test_plates
+```
+
+Pelajarannya: `check50` memeriksa isi **folder tempat saya berdiri sekarang**, bukan seluruh komputer. Kalau saya berdiri di tempat yang salah, yang dilaporkan hilang itu sebenarnya cuma tidak terlihat dari situ.
+
+Setelah ketiganya saya submit ulang, gradebook hijau semua.
+
+## edX
+
+Gradebook minta akun edX dulu sebelum mau menampilkan nilai, dan saya belum punya. Setelah daftar gratis, saya malah dilempar ke halaman depan edX - jadi harus kembali dan menekan **LINK MY EDX ACCOUNT** sekali lagi.
+
+## Sertifikat
+
+Keluar di `certificates.cs50.io` setelah gradebook hijau seluruhnya. Satu catatan kecil untuk nanti: **tidak ada tanggalnya**, cuma tahun (`in the year two thousand twenty-six`). Jadi tidak perlu dikejar harus di-generate di tanggal tertentu.
+
+## Kosakata
+
+```
+unlisted      tidak muncul di pencarian, tapi siapa pun yang punya link bisa membuka
+private       hanya pemilik akun yang bisa membuka
+gradebook     daftar nilai
+branch        cabang di git; di me50, satu cabang untuk satu tugas yang disetor
