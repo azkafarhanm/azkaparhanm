@@ -778,3 +778,65 @@ Tapi arah itu benar, dan saya baru sadar kenapa: pemecahan yang sama persis seda
 - `abs` membuang tanda, `round` membulatkan. Dua hal yang sama sekali berbeda.
 - `cannot unpack non-iterable` itu TypeError, bukan ValueError. Pembedanya: bendanya memang tidak bisa dibongkar, bukan sekadar jumlahnya meleset.
 - Memecah kode jadi function memunculkan pertanyaan baru yang tidak ada waktu semuanya di `main`: siapa yang menghitung, siapa yang mencetak.
+
+---
+
+# Murojaah 13 - Outdated (Pset 3), 13 Desember
+
+Murojaah pertama sesudah sertifikat keluar. Awalnya saya yakin bisa tanpa bertanya apa pun, ternyata stuck juga di beberapa tempat dan akhirnya tanya CS50 Duck. Akhirnya hijau 11/11.
+
+## Yang bikin stuck
+
+Yang paling lama bukan kodenya, tapi **cara membandingkan dua format sekaligus**. Saya sempat mengira satu `split` bisa melayani dua format, padahal pemisahnya beda. Jalan keluarnya: tentukan dulu formatnya yang mana, baru pilih cara memotongnya - jadi bukan satu `split` untuk dua kondisi.
+
+Kekhawatiran saya yang kedua ternyata tidak perlu: kalau user menukar urutan jadi tanggal dulu baru bulan, program memang tidak bisa menebak maksudnya. Keputusannya tidak usah ditebak - cukup pastikan tiap bagian masuk ke rentang yang benar untuk posisinya, dan sisanya ditolak.
+
+## Tiga error yang berurutan
+
+```
+1636-09-80    angkanya kebalik, karena :02 saya pasang ke string
+1636-08-08    September keluar 08, karena index mulai dari 0
+too many values to unpack (expected 3)    potongannya lebih dari tiga
+```
+
+Yang nomor tiga itu pelajaran lama dari Murojaah 10 yang muncul lagi di soal berbeda: jumlah penampung harus sama persis dengan jumlah potongan.
+
+## Beda versi lama dan murojaah
+
+Kali ini versi barunya **menang di tiga tempat**, dan yang pertama bukan soal rapi-rapian:
+
+```
+batas bawah    lama cuma a <= 12, baru 1 <= m <= 12
+nama variabel  lama a b c, baru m d y
+format tahun   lama {c:02} untuk tahun, baru {y} polos
+```
+
+Yang paling penting yang pertama. Versi lama saya cuma memeriksa batas atas, jadi `0/0/2000` lolos dan keluar `2000-00-00`. Padahal versi lama itu **hijau sebelas-sebelasnya di check50** - lubangnya tidak pernah diuji. Ini tema yang sama dengan yang saya temukan kemarin di gradebook: hijau bukan berarti benar, cuma berarti belum ketahuan.
+
+Dan perbandingan berantai `1 <= m <= 12` itu sudah ada di catatan saya sejak 6 Oktober. Waktu Murojaah 8 saya masih harus diingatkan untuk memakainya; sekarang keluar sendiri.
+
+Soal `{c:02}` untuk tahun: tidak merusak apa pun, tapi itu tanda saya menyalin baris tanpa bertanya apa maksudnya. Tahun 1636 sudah empat digit, minta minimal dua digit tidak ada gunanya.
+
+## Yang masih menggantung
+
+Di versi baru ada satu baris yang Duck sudah menanyakannya tapi belum saya jawab:
+
+```
+" " and "," in date
+```
+
+Saya mengetesnya dengan input `September 8 2000`, hasilnya ditolak, lalu saya simpulkan barisnya benar. Programnya memang berperilaku benar - tapi pertanyaan Duck sebenarnya lain: apakah pengecekan spasinya ikut bekerja atau tidak.
+
+Ini pola yang kelima kalinya di catatan saya: **jawabannya sampai, buktinya belum.**
+
+## Yang mau dicoba
+
+Jalankan tiga baris ini di REPL, satu per satu:
+
+```
+" " and "," in "September 8, 1636"
+" " and "," in "September8,1636"
+bool(" ")
+```
+
+Lalu jawab: dari dua pengecekan di baris itu, berapa yang sebenarnya dipakai Python? Dan kalau ternyata pengecekan spasinya tidak ikut menentukan, siapa yang sebenarnya menolak `September8,1636`?
