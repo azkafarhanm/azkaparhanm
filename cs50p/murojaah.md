@@ -829,14 +829,59 @@ Saya mengetesnya dengan input `September 8 2000`, hasilnya ditolak, lalu saya si
 
 Ini pola yang kelima kalinya di catatan saya: **jawabannya sampai, buktinya belum.**
 
-## Yang mau dicoba
+## Setelah ditelusuri (14 Desember)
 
-Jalankan tiga baris ini di REPL, satu per satu:
+PR tiga baris REPL sudah saya jalankan, dan ternyata dugaan saya salah: `" " and "," in date` **tidak pernah memeriksa spasi sama sekali.**
+
+Python membacanya sebagai dua hal terpisah:
 
 ```
-" " and "," in "September 8, 1636"
-" " and "," in "September8,1636"
-bool(" ")
+(" ")  and  ("," in date)
 ```
 
-Lalu jawab: dari dua pengecekan di baris itu, berapa yang sebenarnya dipakai Python? Dan kalau ternyata pengecekan spasinya tidak ikut menentukan, siapa yang sebenarnya menolak `September8,1636`?
+Sebelah kiri cuma string berdiri sendiri, tidak ada `in date` di belakangnya. Yang ditanyakan ke dia cuma satu: kosong atau tidak. Dan `" "` itu berisi - isinya satu spasi, tetap bukan string kosong - jadi selalu lolos.
+
+Buktinya saya ganti-ganti sisi kirinya:
+
+```
+" "    and "," in "September8,1636"    hasilnya sama
+"xyz"  and "," in "September8,1636"    hasilnya sama
+""     and "," in "September8,1636"    baru beda
+```
+
+`"xyz"` jelas tidak ada hubungannya dengan tanggal, tapi hasilnya sama persis. Kalau sisi kiri benar-benar diperiksa terhadap `date`, dua baris pertama harusnya berbeda.
+
+## Kenapa split tanpa pemisah tidak error
+
+Pertanyaan saya berikutnya: kalau di `September8,1636` tidak ada spasi, kenapa `split(" ")` tidak meledak?
+
+Karena `split` tidak pernah memeriksa, dia cuma memotong. Tidak ada tempat memotong berarti tidak ada pemotongan, dan yang diserahkan stringnya utuh - tetap dibungkus list.
+
+```
+"cat"      0 titik    1 potongan
+"a.b"      1 titik    2 potongan
+"a.b.c"    2 titik    3 potongan
+```
+
+Potongannya selalu satu lebih banyak dari pemisahnya, karena **sebelum ada pemotongan pun potongannya sudah ada satu**, yaitu stringnya sendiri. Itu sebabnya `split` mustahil mengembalikan list kosong.
+
+Ini melengkapi temuan Murojaah 10: dulu saya dapat aturannya (jumlah penampung harus sama persis dengan jumlah potongan), sekarang saya bisa menghitung potongannya sebelum menjalankan.
+
+Catatan cara membaca errornya: saya menyebutnya "kebanyakan penampung", tapi Python menyebutnya dari arah sebaliknya - `not enough values to unpack (expected 3, got 1)`. `expected 3` itu penampung saya, `got 1` itu potongan yang benar-benar datang.
+
+Satu keluarga dengan `int('-5000')` yang saya temukan di final project: alatnya mengerjakan persis yang diminta, tidak menolak apa pun, dan tidak akan menolong saya memeriksa.
+
+## Yang diperbaiki
+
+Pengecekannya saya lengkapi jadi dua pemeriksaan utuh, masing-masing menyebut dicari di mana. Dijalankan ulang untuk sebelas kasus check50, semuanya masih benar.
+
+Tapi kesimpulan pertama saya terlalu menyapu. Saya bilang "sekarang yang mengulang bukan `except ValueError` tapi pemeriksaan saya" - itu benar untuk satu input saja:
+
+```
+September8,1636     ditolak pemeriksaan      elif-nya False, tidak pernah masuk
+October/9/1701      ditolak except ValueError  masuk, lalu meledak di int()
+```
+
+Dua-duanya masih bekerja untuk input yang berbeda. `except ValueError` bukan sisa yang bisa dibuang - dia satu-satunya yang menangani huruf yang menyamar di posisi angka, karena tidak ada satu pun `if` di kode saya yang memeriksa "apakah ini bisa jadi angka".
+
+Yang berubah cuma satu: `September8,1636` dulu ditangani lewat kecelakaan, sekarang lewat pemeriksaan. Satu kasus pindah dari jalur darurat ke jalur yang seharusnya.
