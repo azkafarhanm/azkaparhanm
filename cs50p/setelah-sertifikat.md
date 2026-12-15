@@ -178,9 +178,314 @@ WSL            Windows Subsystem for Linux, Linux yang jalan di dalam Windows
 ## Yang mau dicoba
 
 ```
-cat /etc/os-release                      cari tahu terminal saya ini Linux apa
 sesi pengamanan TahfidzFlow              15 Desember jam 7 pagi: Neon backup,
                                          Vercel log error, rollback percobaan
 unduh PDF sertifikat CS50P               sebelum 30 Juni 2027, simpan sendiri
+catatan bukti dampak TahfidzFlow         jumlah guru, santri, sejak kapan dipakai
+```
+
+# Hari 2 - 15 Desember
+
+Hari ini sesi pengamanan TahfidzFlow yang dijadwalkan kemarin, mulai jam 7 pagi. Ternyata sebelum membuka dashboard saya malah berhenti lama di pertanyaan dasar: server itu sebenarnya bentuknya seperti apa. Sisanya diisi Neon: history window, branch, dan connection pooling. Vercel (log error dan rollback) belum tersentuh.
+
+## Server itu bentuknya seperti apa
+
+Saya sering dengar kata server tapi belum kebayang wujud nyatanya. Ternyata:
+
+- **Server itu komputer biasa**, isinya prosesor, RAM, penyimpanan, sama dengan laptop. Bedanya bentuknya pipih supaya bisa ditumpuk di rak, dan dirancang hidup 24 jam tanpa dimatikan.
+- **Tidak ada layar, keyboard, mouse.** Satu-satunya cara bicara dengannya lewat terminal dari jarak jauh. Itu sebabnya mentor saya menyuruh belajar Linux: di mesin seperti itu memang tidak ada yang bisa diklik.
+- Tempatnya di **data center**, gedung berisi ratusan rak, dingin dan berisik.
+- Kata server dipakai untuk dua hal: **mesinnya**, dan **program** yang melayani permintaan di dalam mesin itu.
+
+Yang mengejutkan: saya sudah memakai server tiap hari selama tiga bulan. Codespace itu bukan di laptop saya, tapi mesin milik GitHub di salah satu rak itu. Waktu saya mengetik `cd ../test_plates`, saya menyuruh mesin asing itu pindah folder.
+
+## Salah kira saya: Linux itu perusahaan
+
+Saya sempat cerita panjang bahwa Linux punya data center, menyewakan server, dan dibayar per bulan. Itu salah total. **Linux itu sistem operasi**, sejenis Windows di laptop ASUS saya atau Android di HP, dan gratis.
+
+```
+gedung dan mesinnya       milik Amazon, Google, Microsoft, dan perusahaan hosting
+sistem operasi di mesin   Linux, gratis
+yang saya pakai           Vercel dan Neon, menyewa kapasitas dari pemilik mesin
+```
+
+Analoginya laptop saya: yang membuat ASUS, sistem operasinya Windows. ASUS tidak membuat Windows, Windows tidak punya pabrik laptop.
+
+Kenapa server kebanyakan Linux. Saya kira cuma karena open source, ternyata alasan praktisnya lebih menentukan:
+
+```
+gratis        tidak ada lisensi per mesin, ribuan server berarti uang besar
+ringan        tidak membawa tampilan grafis, tenaga habis untuk kerja
+tahan lama    bisa hidup berbulan-bulan tanpa restart
+ekosistem     perangkat lunak server dibuat untuk Linux lebih dulu
+```
+
+Windows tetap dipakai di server (namanya Windows Server), cuma kalah banyak.
+
+Koreksi kedua: **Linux tidak melayani request.** Yang melayani program yang jalan di atas Linux, dan program itu kode TahfidzFlow saya sendiri. Linux cuma mengurus mesinnya (memori, file, jaringan). Jalurnya waktu guru membuka TahfidzFlow:
+
+```
+HP guru
+  -> internet
+  -> mesin Vercel (Linux), KODE TAHFIDZFLOW yang menjawab
+  -> kalau butuh data, kode bertanya ke mesin Neon
+  -> di mesin Neon, program database yang menjawab
+  -> jawaban balik ke HP guru
+```
+
+Jadi nanti yang saya baca di log error Vercel itu keluhan **program saya sendiri**, bentuknya mirip traceback Python, bukan keluhan Linux.
+
+## Terminal saya ternyata Ubuntu
+
+PR kemarin `cat /etc/os-release` akhirnya dijalankan:
+
+```
+azka@AZKA123:~$ cat /etc/os-release
+PRETTY_NAME="Ubuntu 24.04.4 LTS"
+VERSION="24.04.4 LTS (Noble Numbat)"
+ID=ubuntu
+ID_LIKE=debian
+```
+
+Bukan Linux Mint. Ini **Ubuntu 24.04 LTS lewat WSL**, Ubuntu yang jalan di dalam Windows di laptop yang sama, makanya cuma ada terminalnya tanpa desktop Linux. LTS artinya Long Term Support, versi yang didukung pembaruan bertahun-tahun, makanya disukai server. Noble Numbat cuma nama kode versinya.
+
+## Dashboard Neon: apa yang saya lihat
+
+Di akun saya ada dua project: `tahfidzflow` dan `amanah-cash`. Satu project di Neon itu satu database beserta mesinnya.
+
+| Yang tertulis | Artinya |
+|---|---|
+| Region AWS Asia Pacific 1 (Singapore) | data santri ada di data center Singapura, gedung dan mesinnya milik Amazon, Neon menyewa lalu menyewakan sepotong ke saya |
+| Storage 43,2 MB | seluruh catatan hafalan sejak delapan bulan lalu, seukuran satu lagu MP3 |
+| Compute last active an hour ago | ada guru yang memakai aplikasi sejam lalu |
+
+## Temuan paling penting: jaring pengaman saya cuma 6 jam
+
+Di Neon, memutar balik database namanya **instant restore**, dan jangkauannya ditentukan **history window**, yaitu berapa lama Neon menyimpan catatan perubahan.
+
+```
+Free plan     6 jam
+Paid plan     1 hari
+Launch        sampai 7 hari
+Scale         sampai 30 hari
+```
+
+Di Settings, Postgres saya pastikan: punya saya **6 jam, sudah maksimal untuk plan gratis**. Tidak ada yang perlu diubah.
+
+Artinya kalau guru salah menghapus data santri Jumat sore dan baru lapor Sabtu pagi, sudah lewat, tidak bisa dikembalikan. Seperti CCTV yang cuma menyimpan rekaman 6 jam lalu menimpa yang lama.
+
+## Scale to zero dan CU
+
+**Scale to zero 5 minutes:** kalau 5 menit tidak ada yang memakai, mesin database "tidur" supaya hemat. Itu sebabnya guru yang pertama membuka TahfidzFlow pagi-pagi kadang merasa agak lambat, mesinnya sedang dibangunkan. Di daftar branch statusnya terlihat **Idle**.
+
+**CU (compute unit)** itu ukuran tenaga mesin. Kira-kira 1 CU setara RAM 4 GB plus prosesornya. Mesin saya bergerak dari **0,25 CU** (sekitar 1 GB RAM, lebih kecil dari HP) sampai **2 CU** (sekitar 8 GB, seperti laptop). Membesar-mengecil sendiri ini namanya **autoscaling**.
+
+Analogi halaqah setoran:
+
+| Keadaan | Di halaqah | Di mesin |
+|---|---|---|
+| Hari biasa | beberapa santri setor, cukup 1 ustadz menyimak | 0,25 CU |
+| Menjelang rapor | semua guru input nilai bersamaan | membesar sampai 2 CU |
+| Malam hari | halaqah ditutup | scale to zero, mesin tidur |
+
+Terlalu kecil bikin aplikasi lambat atau gagal menyimpan (timeout). Terlalu besar bikin argonya cepat habis.
+
+**CU-jam (CU-h)** = ukuran mesin dikali lama menyala, mirip kWh di tagihan listrik. Pemakaian saya tercatat 2,94 CU-h.
+
+## Latihan restore di branch
+
+Branch itu salinan database dari titik waktu tertentu, terpisah dari data asli (**production**). Konsepnya sama dengan branch di Git: cabang dari satu titik, diotak-atik bebas, cabang utama tetap aman. Neon tidak benar-benar menggandakan 43,2 MB, dia cuma mencatat bagian yang berubah setelah branch dibuat (**copy-on-write**), makanya pembuatannya beberapa detik dan hampir tidak memakan kuota.
+
+Di form Create branch ada dua istilah dulu:
+
+- **Schema:** struktur tabelnya, nama tabel dan kolom. Seperti buku setoran kosong yang sudah ada kolom nama, surah, ayat, nilai.
+- **Data:** isinya, catatan setoran yang sudah ditulis di buku itu.
+
+Empat pilihannya:
+
+```
+Data and schema           salinan buku persis seperti sekarang
+From a past point in time salinan buku seperti keadaannya di jam tertentu  <- dipakai
+Schema only               buku kosongnya saja, untuk mencoba fitur tanpa data asli
+Anonymize data            disalin tapi nama santri disamarkan, kalau minta orang lain mengetes
+```
+
+Yang saya buat: nama **latihan-restore**, parent **production**, dari titik sekitar jam 08.00 pagi (masih di dalam jendela 6 jam), **auto-delete after 1 day** sebagai jaring pengaman. Branch-nya akan terhapus sendiri 16 Desember jam 09.16 walaupun saya lupa.
+
+Dua hal lain di panel kanan:
+
+- **LSN** (Log Sequence Number): nomor urut catatan perubahan, "titik waktu" yang saya pilih dalam bahasa mesin.
+- **Reset from parent:** menimpa branch dengan keadaan production sekarang. Belum ditekan.
+
+## Connection string
+
+Setelah branch jadi, muncul **connection string**, alamat lengkap untuk menyambung ke database. Pemahaman saya: kalau Vercel mau menyambung ke database saya, dia butuh string ini. Itu benar.
+
+```
+postgresql://      jenis database (Postgres)
+neondb_owner       nama pengguna
+*********          password, sengaja disembunyikan
+ep-muddy-night...  alamat mesinnya
+-pooler            lewat loket antrean (connection pooling)
+neondb             nama database di dalam mesin itu
+sslmode=require    jalurnya wajib dienkripsi
+```
+
+Aturan keras: **jangan pernah tekan Show password lalu screenshot atau kirim ke siapa pun.** Siapa pun yang memegang string lengkap dengan password bisa membaca dan menghapus seluruh data santri.
+
+Di Vercel, string ini disimpan sebagai **environment variable**, biasanya bernama `DATABASE_URL`: catatan rahasia yang dibaca aplikasi saat jalan, supaya password tidak tertulis di kode dan tidak ikut naik ke GitHub.
+
+## Connection pooling, bagian paling lama hari ini
+
+Satu sambungan ke database bukan sekadar kirim pesan. Tiap kali dibuka ada prosesnya: mengetuk pintu mesin, memeriksa nama dan password, menyepakati enkripsi, lalu database menyiapkan memori khusus untuk tamu ini. Baru sesudah itu "simpan setoran Fulan" bisa dikirim. Langkah-langkah itu makan waktu dan memori, padahal permintaannya sendiri sekejap.
+
+Dua salah kira saya yang dikoreksi:
+
+**1. Yang menyambung ke database itu Vercel, bukan HP guru.** HP guru cuma bicara ke Vercel.
+
+```
+HP guru -> Vercel -> (pooler) -> database
+```
+
+**2. Serverless justru TIDAK satu per satu.** Saya kira serverless artinya komputernya nyala per permintaan, jadi 15 permintaan dieksekusi satu-satu. Kebalikannya: kalau 15 guru menekan Simpan bersamaan, Vercel langsung menyalakan **15 salinan kode** yang jalan paralel. Tapi tiap salinan berdiri sendiri, tidak saling kenal, jadi masing-masing membuka sambungan baru sendiri ke database. Hasilnya 15 tamu datang ke kantor TU bersamaan.
+
+Bandingannya server 24 jam: satu program yang terus menyala, membuka misalnya 5 sambungan **sekali di awal**, lalu 15 permintaan dilayani bergiliran lewat 5 sambungan itu. Saya sempat salah lagi di sini, saya kira jadinya "5, 5, 5 sambungan". Bukan. Sambungannya cuma dibuka sekali, 5 buah, dibiarkan terbuka sepanjang hari. **Yang bergiliran itu permintaannya, bukan sambungannya.**
+
+```
+1. pagi, program menyala      buka 5 sambungan, satu-satunya saat sambungan dibuat
+2. 15 guru tekan Simpan       permintaan 1-5 langsung lewat
+3. permintaan 6-15 menunggu   begitu satu sambungan selesai, dipakai berikutnya
+4. selesai semua              5 sambungan tidak ditutup, siap untuk sore nanti
+```
+
+Analogi yang saya susun sendiri, dan ternyata pas: **loket tol**. Ada 5 pintu tol, di belakangnya 10 mobil. 5 mobil pertama masuk duluan, siapa yang selesai duluan pintunya langsung dipakai mobil berikutnya. Kalau serverless tanpa pooler, tiap mobil dibangunkan satu pintu tol sendiri, 10 mobil jadi 10 pintu, dan sesudah lewat pintunya dibongkar lagi.
+
+Tambahan supaya lengkap: **lahan di gerbang tol itu terbatas, itulah tenaga mesin database.** Kalau datang 100 mobil, serverless mau membangun 100 pintu padahal lahannya tidak cukup, jadi sebagian ditolak.
+
+**Connection pooling** itu petugas di depan gerbang: "Pintunya tetap segini, semua antre di sini." Jadi walaupun Vercel datang dengan 100 mobil sekaligus, di gerbang tetap pintu yang sama dipakai bergiliran. Dengan pooler permintaan **menunggu sebentar**, tidak ditolak. Yang berisiko ditolak itu kalau tanpa pooler.
+
+Siapa mengerjakan apa, ini yang sempat tercampur:
+
+```
+SERVERLESS (TahfidzFlow sekarang)
+
+ 15 HP guru tekan Simpan
+          |
+ VERCEL: buat 15 salinan kode
+          | 15 sambungan
+ NEON POOLER (loket), 15 permintaan antre di sini
+          | pintu terbatas
+ MESIN DATABASE (0,25 CU)
+```
+
+```
+SERVER 24 JAM
+
+ 15 HP guru tekan Simpan
+          |
+ SERVER: 1 program terus nyala, + loket sendiri
+          | pintu terbatas
+ MESIN DATABASE
+```
+
+| Jenis | Letak loketnya |
+|---|---|
+| Server 24 jam | di dalam program server itu sendiri |
+| Vercel (serverless) | tidak punya loket, tiap salinan buka sambungan sendiri |
+| Neon -pooler | loket di sisi database, tersedia juga di plan gratis |
+
+Yang membuat salinan per permintaan itu **Vercel**, yang mengatur antrean pintunya **pooler milik Neon**. Kenapa 15 sambungan dari Vercel ke pooler tidak masalah? Karena pooler itu ringan, cuma menerima dan mengantrekan, tidak menyimpan atau mencari data. Yang berat dan dilindungi itu mesin database-nya.
+
+Istilah resminya: loket di dalam program namanya **connection pool**. Yang di Neon juga connection pool, cuma letaknya di luar aplikasi, dan alatnya bernama **PgBouncer**.
+
+Kalau suatu saat pakai server 24 jam, masih cocok dengan Neon:
+
+- **Pakai -pooler:** tetap jalan, Neon sendiri menyarankan ini sebagai default.
+- **Tanpa -pooler (direct):** juga aman, karena server 24 jam sudah punya loket sendiri.
+
+Sambungan direct tetap dibutuhkan untuk **migration**, yaitu mengubah struktur tabel (schema). Makanya proyek Prisma atau Drizzle kadang punya dua alamat: satu pakai -pooler untuk aplikasi, satu tanpa -pooler untuk migration.
+
+## Angka 5 itu cuma contoh
+
+Saya kira batas pintunya memang 5, dan itu bikin khawatir walaupun gurunya cuma belasan. Ternyata itu cuma angka contoh. Angka aslinya menurut dokumentasi Neon:
+
+```
+pintu ke mesin database (max_connections)   sekitar 100 untuk mesin kecil, sampai 4.000 mesin besar
+antrean di pooler                           sampai 10.000 sambungan sekaligus
+```
+
+Belasan guru masih sangat jauh dari batasnya.
+
+## Batas plan gratis dihitung dari apa
+
+Saya tanya bagaimana hitung-hitungannya sampai mentok batas plan free: dari jumlah pengguna, data, atau request? Jawabannya **bukan dari jumlah pengguna**, tapi dari tiga batas per project:
+
+| Batas | Jatahnya | Posisi saya |
+|---|---|---|
+| Compute | 100 CU-jam per bulan | 2,94 CU-jam, sekitar 3 persen |
+| Storage | 1 GB | 43,2 MB, sekitar 4 persen |
+| Egress | 5 GB data keluar per bulan | kecil, input nilai biasa ringan |
+
+Compute yang paling mungkin habis duluan. Di 0,25 CU, 100 CU-jam setara 400 jam menyala per bulan, kira-kira 13 jam sehari. Karena ada scale to zero, yang dihitung bukan banyaknya guru, tapi **berapa jam dalam sehari selalu ada yang sedang memakai**.
+
+Hitungan terburuk: guru memakai terus jam 7 pagi sampai 5 sore tanpa jeda, 22 hari sekolah.
+
+```
+10 jam x 0,25 CU x 22 hari = 55 CU-jam     masih di bawah 100
+```
+
+Yang perlu diwaspadai **autoscaling**: kalau mesin sering membesar ke 2 CU, argonya jalan 8 kali lebih cepat, 100 CU-jam cuma cukup 50 jam.
+
+**Egress** itu data yang dikirim database ke Vercel. Baru terasa kalau aplikasi sering menarik data besar sekaligus, misalnya mengunduh rekap seluruh santri berulang-ulang.
+
+Kalau batasnya tercapai:
+
+```
+compute atau egress habis   database dihentikan sampai bulan depan, aplikasi mati sementara
+storage penuh               tidak bisa menyimpan data baru, data lama tetap bisa dibaca
+```
+
+Untuk satu sekolah plan gratis ini aman. Cara memantaunya: cek angka Compute di Neon sebulan sekali.
+
+## Kosakata
+
+```
+data center          gedung berisi rak-rak server
+LTS                  Long Term Support, versi yang didukung bertahun-tahun
+region               lokasi data center tempat data disimpan
+instant restore      memutar balik database ke titik waktu tertentu
+history window       berapa lama catatan perubahan disimpan, penentu jangkauan restore
+scale to zero        mesin tidur kalau tidak dipakai beberapa menit
+idle                 menganggur, sedang tidur
+compute unit (CU)    satuan tenaga mesin database
+autoscaling          mesin membesar dan mengecil sendiri sesuai keramaian
+CU-hour              ukuran mesin dikali lama menyala
+branch               salinan database dari titik waktu tertentu
+production           database asli yang dipakai guru-guru
+copy-on-write        cuma mencatat yang berubah, tidak menggandakan semuanya
+schema               struktur tabel (nama tabel dan kolom)
+anonymize            menyamarkan data pribadi
+LSN                  Log Sequence Number, nomor urut catatan perubahan
+connection string    alamat lengkap untuk menyambung ke database
+environment variable catatan rahasia yang dibaca aplikasi saat jalan
+serverless           kode dijalankan per permintaan, bisa banyak salinan sekaligus
+connection pool      kumpulan sambungan terbuka yang dipakai bergiliran
+pooler               loket yang mengantrekan sambungan
+PgBouncer            nama alat pooler yang dipakai Neon
+max_connections      batas jumlah sambungan ke mesin database
+migration            perubahan struktur tabel
+egress               data yang keluar dari database
+timeout              permintaan gagal karena kelamaan menunggu
+```
+
+## Yang mau dicoba
+
+```
+buka Tables di branch latihan-restore   pastikan data santri ada, lalu hapus branch-nya
+                                         (kalau lupa, terhapus sendiri 16 Desember 09.16)
+Vercel log error                         buka halamannya, baca satu entri
+Vercel rollback percobaan                ke versi sebelumnya, lalu kembalikan lagi
+cek angka Compute Neon                   sebulan sekali
+unduh PDF sertifikat CS50P               sebelum 30 Juni 2027
 catatan bukti dampak TahfidzFlow         jumlah guru, santri, sejak kapan dipakai
 ```
