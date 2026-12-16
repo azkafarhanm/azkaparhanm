@@ -489,3 +489,276 @@ cek angka Compute Neon                   sebulan sekali
 unduh PDF sertifikat CS50P               sebelum 30 Juni 2027
 catatan bukti dampak TahfidzFlow         jumlah guru, santri, sejak kapan dipakai
 ```
+
+# Hari 3 - 16 Desember
+
+Pagi pertama memakai format kuis campur (#35). Sesudah itu lanjut daftar pengamanan TahfidzFlow yang kemarin belum tersentuh: membuktikan restore di branch, membaca log error Vercel, melihat tombol rollback, lalu mulai bikin backup sungguhan pakai pg_dump. Yang terakhir ini belum berhasil, malah jadi pelajaran terminal paling banyak hari ini.
+
+## Kuis #35 dan pemanasan
+
+Kuis #35 isinya 15 soal: 8 soal materi Neon dan Vercel kemarin, 4 soal CS50P (giliran Week 0 dan Week 4), 3 soal kosakata. Hasilnya **14/15**, salah nomor 12, soal `shuffle` lagi.
+
+Patokannya tetap sama: `random.shuffle(kartu)` mengacak list **aslinya di tempat** dan dirinya sendiri menyerahkan `None`.
+
+```
+hasil = random.shuffle(kartu)
+print(hasil)    None
+print(kartu)    sudah teracak
+```
+
+Ibaratnya musyrif yang mengacak urutan setoran langsung di daftar absen: daftarnya berubah, tapi dia tidak menyerahkan daftar baru ke siapa pun. Soal ini akan muncul lagi di dua kuis berikutnya dengan bentuk lain.
+
+Pemanasan 4 soal, benar 3. Yang tertukar nomor 2, soal letak loket sambungan. Saya jawab loketnya ada di dalam Vercel karena Vercel itu server 24 jam. Salah, Vercel itu **serverless**:
+
+```
+server 24 jam    loket di dalam program server itu sendiri
+TahfidzFlow      Vercel (serverless), loketnya di Neon (-pooler)
+```
+
+Saya buktikan sendiri: di Neon klik **Connect**, nyalakan Connection pooling, alamatnya memang mengandung kata `-pooler`. Tombol itu cuma mengubah alamat yang **ditampilkan**, tidak mengubah apa pun di aplikasi. Yang benar-benar dipakai TahfidzFlow itu isi `DATABASE_URL` di Vercel.
+
+Satu tambahan untuk nomor 4: autoscaling dipicu oleh **banyaknya permintaan atau pekerjaan berat sekaligus**, bukan oleh data yang menumpuk. Data menumpuk itu urusan storage.
+
+## Restore di branch terbukti
+
+Branch `latihan-restore` yang kemarin dibuat dari jam 08.00 saya buka (Tables ternyata tersembunyi di dalam menu **Postgres database**). Tabel **Student** isinya **255 baris** data santri, lengkap. Jadi kalau suatu hari data asli rusak, cara ini memang bisa menyelamatkan.
+
+Dari layar itu ada istilah baru, **foreign key**. Kolom `teacherId`, `classGroupId`, `academicClassId` di tabel Student bukan data santri, tapi "alamat" yang menunjuk ke baris di tabel lain: `teacherId` ke guru pengampunya, `classGroupId` ke halaqahnya. Begitulah tabel-tabel saling tersambung.
+
+Branch-nya tidak saya hapus manual, dibiarkan terhapus sendiri jam 09.16. Membiarkannya lebih aman daripada menekan Delete dan salah pilih branch.
+
+## Restore dan branch itu belum backup
+
+Saya kira urusan backup sudah selesai kemarin, tinggal salin branch. Ternyata belum:
+
+| | Isinya | Kelemahannya |
+|---|---|---|
+| Restore 6 jam | memutar balik database | lewat 6 jam, titik lamanya hilang |
+| Branch | salinan di project Neon yang sama | kalau akun atau project Neon bermasalah, ikut hilang |
+| Backup sungguhan | file di luar Neon (laptop, Google Drive), dibuat rutin | harus dibuat sendiri |
+
+Ibarat hafalan santri: restore itu ingatan murojaah kemarin, branch itu catatan di buku yang sama, backup itu **fotokopi buku setoran yang disimpan di kantor TU**.
+
+## Log error Vercel
+
+Log itu buku catatan harian server: setiap permintaan dan setiap kesalahan dicatat lengkap dengan jamnya. Kalau ada guru bilang "tadi gagal simpan", tempat pertama yang dibuka halaman ini.
+
+Yang perlu saya pegang:
+
+- **Plan gratis (Hobby) cuma menyimpan log 1 jam terakhir.** Laporan "kemarin gagal simpan" jejaknya sudah hilang. Log harus dibuka segera, paling lambat sejam.
+- **Merah (Error)** itu status 5xx, kesalahan di sisi server (kode atau database). **Kuning (Warning)** itu 4xx, biasanya kesalahan di sisi permintaan (halaman tidak ada, belum login).
+- Jam di halaman log ternyata **sudah jam lokal** (09.44), tidak perlu ditambah 7 jam.
+
+Satu-satunya entri merah ternyata bukan kesalahan, cuma **peringatan** dari library database: mode SSL `require` sekarang diperlakukan sama dengan mode paling ketat, di versi berikutnya perlakuannya berubah.
+
+- **SSL:** gembok di jalur antara Vercel dan Neon, supaya data santri yang lewat tidak bisa diintip di tengah jalan.
+- **sslmode:** tingkat ketatnya gembok itu, tertulis di ujung `DATABASE_URL`.
+
+Saya tanya: kenapa harus diberi tahu, bukannya memang kewajibannya diperketat? Jawabannya ada dua tingkat gembok:
+
+```
+tingkat 1, enkripsi        isi paket digembok, tidak bisa diintip di jalan
+tingkat 2, cek identitas   memastikan penerimanya benar-benar Neon, bukan penyamar
+```
+
+Secara standar `require` itu cuma tingkat 1. Yang dua-duanya namanya `verify-full`. Library-nya sekarang "berbaik hati" memperlakukan `require` seketat `verify-full`, tapi nanti ikut standar. Ibarat kurir yang selama ini selalu mengecek KTP penerima walau saya cuma minta "paketnya disegel", lalu bilang "mulai bulan depan aku cuma menyegel, kalau mau KTP dicek tulis di formulirnya". Jadi peringatannya justru membela keamanan saya.
+
+Kenapa merah padahal cuma peringatan? Pesannya dicetak pakai `console.warn` oleh library-nya sendiri, dan di Vercel itu ikut ditandai Error. **Merah tidak selalu berarti ada yang rusak.**
+
+```
+console.log     cetak biasa, seperti print() di Python
+console.warn    cetak sebagai peringatan
+console.error   cetak sebagai kesalahan
+```
+
+Perbaikannya nanti cukup mengganti `sslmode=require` jadi `sslmode=verify-full` di `DATABASE_URL`. Tapi itu mengubah pengaturan aplikasi yang dipakai guru, jadi dikerjakan terpisah dengan hati-hati.
+
+## Rollback: dilihat dulu, belum ditekan
+
+Rollback itu mengembalikan aplikasi ke **versi kode** sebelumnya, dipakai kalau baru push perubahan dan ternyata bikin rusak. Tiga hal sebelum mencoba:
+
+- **Plan gratis cuma bisa mundur satu versi**, yaitu deployment tepat sebelum yang sekarang.
+- **Yang mundur cuma kodenya.** Database dan environment variable tidak ikut. Kalau yang rusak datanya, obatnya restore di Neon, bukan rollback.
+- **Setelah rollback, push baru tidak otomatis tayang.** Vercel menahannya sampai saya klik **Manage** lalu mempromosikan deployment terbaru.
+
+Karena jam sekolah, saya cuma membuka dialog **Instant Rollback** lalu **Cancel**. Tujuan mundurnya commit `ba4b549` "docs(raport)" dari 24 November, berawalan `docs` artinya cuma dokumentasi, jadi selisih dua versinya kecil dan risiko latihannya rendah. Latihan sungguhannya malam, saat tidak ada guru yang memakai:
+
+```
+1. Instant Rollback, isi alasan "latihan", Continue, Confirm
+2. buka aplikasinya, pastikan masih jalan
+3. Manage di kotak Production Deployment, promosikan deployment terbaru
+```
+
+## DATABASE_URL di Vercel terkunci
+
+Di Environment Variables tidak ada ikon mata, yang ada ikon gembok. Artinya variabel itu ditandai **sensitive**: setelah disimpan, isinya tidak bisa dibuka lagi oleh siapa pun, termasuk saya. Itu pengaturan yang aman.
+
+Temuan bagusnya: ada **DATABASE_URL** dan **DATABASE_URL_DIRECT**. Itu persis pola dua alamat yang kemarin dibahas, satu lewat pooler untuk aplikasi, satu direct untuk migration. Jadi hampir pasti TahfidzFlow sudah memakai `-pooler`.
+
+Saya coba cari salinannya di laptop. Satu pelurusan dulu: folder proyek di laptop itu bukan server, yang menjalankan TahfidzFlow untuk guru-guru itu Vercel. Di laptop cuma ada kode sumbernya. Foldernya di drive D Windows, dan dari Ubuntu (WSL) drive Windows dibuka lewat `/mnt`:
+
+```
+C:\    /mnt/c
+D:\    /mnt/d
+```
+
+Isinya cuma `.env.example`, tidak ada `.env`:
+
+- **.env:** file berisi rahasia asli, tidak boleh naik ke GitHub, makanya didaftarkan di `.gitignore`.
+- **.env.example:** contekan formatnya saja, isinya tulisan pengganti seperti `HOST`, boleh naik ke GitHub supaya orang tahu variabel apa yang perlu diisi.
+
+Jadi rahasia aslinya cuma ada di Vercel (terkunci) dan di Neon. Kalau butuh connection string, misalnya untuk pg_dump, ambilnya dari tombol **Connect** di Neon.
+
+## Membaca perintah terminal
+
+Saya bingung sintaks seperti `ls -a`. Ternyata polanya sama di semua perintah:
+
+```
+perintah   opsi     sasaran
+ls         -a
+grep       -o       "@[^/]*"   .env*
+cd                  /mnt/d
+```
+
+- **Perintah:** apa yang dikerjakan. `ls` tampilkan isi folder, `grep` cari teks, `cd` pindah folder.
+- **Opsi (flag):** diawali tanda minus, mengubah cara kerjanya. `-a` = all, termasuk file tersembunyi (nama diawali titik seperti `.env`). `-o` = only, tampilkan cuma bagian yang cocok.
+- **Sasaran:** dikerjakan pada apa. Tanda `*` artinya "apa saja", jadi `.env*` mencakup `.env`, `.env.local`, dan seterusnya.
+
+Ini sama dengan argparse di CS50P. `-n 3` di `python train.py -n 3` itu flag buatan saya sendiri; `ls -a` persis begitu, cuma flag-nya buatan pembuat `ls`. Kalau lupa arti flag, tanya terminalnya: `ls --help`.
+
+Pola grep tadi dibaca per potong:
+
+```
+@        mulai dari tanda @
+[^/]     satu huruf apa saja, asal bukan /
+*        boleh berulang sebanyak apa pun
+```
+
+Jadi grep mengambil teks dari `@` sampai `/` pertama, yaitu alamat servernya, dan password sebelum `@` tidak ikut terambil. Ini regex yang sama dengan Week 7.
+
+Pesan `pagefile.sys: Permission denied` waktu `ls /mnt/d` diabaikan saja, itu file sistem Windows untuk memori cadangan yang memang dikunci.
+
+## pg_dump: backup sungguhan
+
+`pg_dump` itu alat yang memotret seluruh isi database jadi **satu file** di laptop, jadi tetap aman walaupun project Neon rusak atau terhapus.
+
+Syaratnya: versi pg_dump di laptop harus **sama atau lebih baru** dari Postgres di Neon.
+
+```
+pg_dump di Ubuntu    18.6
+Postgres di Neon     17      aman, laptop lebih baru
+```
+
+Saya tanya, kenapa yang ini tidak boleh lewat pooler? Alasannya sama dengan migration: pg_dump butuh **satu sambungan utuh dari awal sampai akhir**. Saat mulai, dia "membekukan pandangan" ke database (namanya **snapshot**) supaya semua tabel terpotret pada detik yang sama. Snapshot itu menempel pada satu sambungan. Pooler itu seperti teller bank: tiap urusan kecil boleh dilayani teller yang berbeda. Bagus untuk klik-klik guru, tapi kalau sambungan pg_dump ditukar di tengah jalan, potretnya campur aduk.
+
+Pemahaman saya: kalau lewat pooler, tabel nilai bisa ambil data jam 13.05 sementara tabel lain dari jam 13.00, jadi rancu dan bisa bertabrakan. Tanpa pooler semuanya terpotret pada detik yang sama.
+
+Kenapa bertabrakan itu bahaya, nyambung ke foreign key tadi pagi: tabel Student dipotret 13.00, jam 13.01 guru menambah santri baru dan langsung mengisi nilainya, tabel nilai dipotret 13.02. Di file backup ada nilai milik santri yang tidak ada di tabel Student. Waktu di-restore, foreign key menolaknya, dan backupnya gagal dipakai tepat ketika dibutuhkan. Aturannya: **urusan panjang lewat direct, klik-klik singkat lewat pooler.** (Dalam praktiknya pg_dump lewat pooler biasanya malah langsung error.)
+
+Perintahnya, satu per satu:
+
+```
+read -s NEON_URL
+mkdir -p /mnt/d/backup-tahfidzflow
+pg_dump -Fc -v -d "$NEON_URL" -f /mnt/d/backup-tahfidzflow/tahfidzflow-2026-12-16.dump
+ls -lh /mnt/d/backup-tahfidzflow
+```
+
+| Bagian | Artinya |
+|---|---|
+| `read` | tunggu ketikan lalu simpan ke variabel, mirip `x = input()` |
+| `-s` | silent, ketikan tidak tampil dan tidak tercatat di riwayat terminal |
+| `NEON_URL` | nama variabelnya, bebas saya yang menentukan |
+| `mkdir -p` | buat folder; `-p` = parents, induknya ikut dibuat dan tidak error kalau sudah ada |
+| `-Fc` | format custom, file dipadatkan, dibuka nanti dengan pg_restore |
+| `-v` | verbose, laporkan proses baris per baris |
+| `-d "$NEON_URL"` | database mana; `$` artinya ambil isi variabel, kutip supaya `&` dan `?` di dalamnya tidak diartikan terminal |
+| `-f` | file tempat hasilnya disimpan |
+| `ls -lh` | `-l` detail (ukuran, tanggal), `-h` ukuran dibaca manusia (2.1M); dua flag satu huruf boleh digabung |
+
+Folder backup sengaja di **luar** folder proyek: file dump berisi data santri asli, kalau ikut ter-commit ke GitHub bisa bocor.
+
+Ada format lain, `-Fp` (plain), isinya perintah SQL yang bisa dibaca manusia. Tapi untuk backup custom lebih disarankan: lebih kecil dan restore-nya fleksibel, bisa mengembalikan satu tabel saja.
+
+Saya kira nama `pg_restore` itu buatan kita. Ternyata program kedua, pasangan pg_dump, dua-duanya dari tim PostgreSQL dan ikut terpasang dalam paket yang sama:
+
+```
+pg_         singkatan PostgreSQL, semua alat resminya berawalan ini (pg_dump, pg_restore, psql)
+dump        tumpahkan, keluarkan isi database jadi file
+restore     pulihkan, masukkan isi file kembali ke database
+```
+
+Itu **tools** (program yang dijalankan dari terminal seperti `ls`), bukan **keyword**. Keyword itu kata perintah di dalam bahasa SQL: `SELECT` ambil data, `INSERT` tambah, `DELETE` hapus. Tiap database punya alatnya sendiri (MySQL punya `mysqldump`, saudara kembarnya pg_dump), tapi keyword SQL-nya hampir sama di semua database.
+
+## Error berantai di terminal
+
+Belum ada dump yang berhasil hari ini. Yang ada tiga kesalahan berurutan.
+
+**1. Relative lawan absolute path.** Saya mengetik `mkdir -p backup-tahfidzflow` tanpa `/mnt/d/` di depannya, sambil berdiri di dalam `tahfidz-tracker`. Foldernya jadi terbuat di dalam proyek.
+
+```
+relative   tanpa / di depan    dihitung dari folder tempat saya berdiri sekarang
+absolute   diawali /            selalu menunjuk tempat yang sama dari mana pun
+```
+
+Lalu pg_dump gagal dua kali: `-f tahfidzflow/...` mencari subfolder yang tidak ada, dan `-f /mnt/d/backup-tahfidzflow/...` sudah benar caranya tapi foldernya belum pernah dibuat di situ. **pg_dump tidak membuat folder sendiri**, cuma membuat file di folder yang sudah ada.
+
+Ide saya sendiri: mundur pakai `cd ..` lalu bikin foldernya di situ. Benar, cuma perlu mundur **dua kali** (dari `backup-tahfidzflow` ke `tahfidz-tracker`, lalu ke `/mnt/d`). Folder yang salah tempat dihapus pakai `rmdir`, yang aman karena cuma mau menghapus folder kosong. Sebelum `mkdir` dengan relative path, cek dulu posisi pakai `pwd` (print working directory). Untuk perintah penting seperti backup, absolute lebih aman.
+
+**2. Variabelnya kosong.** Error berikutnya `role "azka" does not exist`. Kalau tidak diberi alamat, pg_dump mencari database Postgres **di laptop ini sendiri** (socket `/var/run/postgresql`) memakai nama user Linux saya. Di laptop tidak ada database itu. Penyebabnya, di terminal **Ctrl+V tidak menempel**, yang benar klik kanan atau Ctrl+Shift+V. Karena `read -s` tidak menampilkan apa-apa, saya tidak sadar tempelannya tidak masuk.
+
+Cara mengecek isi variabel tanpa membuka password:
+
+```
+echo ${#NEON_URL}       panjangnya saja (# = panjang), harusnya 100 lebih
+echo ${NEON_URL:0:5}    5 huruf pertama, mulai dari huruf ke-0
+```
+
+**3. Yang tersimpan perintahnya sendiri.** Panjangnya 16, dan 5 huruf pertamanya `read `. Isi variabelnya ternyata tulisan `read -s NEON_URL` itu sendiri, pas 16 huruf. Setelah Enter pada `read -s`, terminal diam menunggu tempelan. Karena layarnya kosong, kelihatan seperti belum jalan, jadi perintahnya saya ketik lagi, dan ketikan kedua itulah yang tersimpan sebagai alamat.
+
+Cara benarnya: salin dari Neon dulu (tampilan Connection string, pooling mati, pakai tombol copy), jalankan `read -s NEON_URL`, **terminal diam itu normal**, langsung klik kanan lalu Enter. Cek panjang dan awalannya harus `postgresql://`. Variabel lama tidak perlu dihapus karena `read` menimpanya, tapi kalau mau bersih ada `unset NEON_URL`.
+
+Sesi berhenti di sini, dump-nya belum diulang.
+
+## Kosakata
+
+```
+argo                 penghitung biaya yang jalan selama mesin menyala (CU-jam)
+foreign key          kolom yang menunjuk ke baris di tabel lain
+log                  catatan harian server: tiap permintaan dan kesalahan
+runtime log          log saat aplikasi sedang jalan
+SSL                  gembok di jalur antara aplikasi dan database
+sslmode              tingkat ketat gembok itu (require, verify-full)
+verify-full          enkripsi plus cek identitas server
+console.warn         perintah JavaScript untuk mencetak peringatan
+rollback             mundur ke versi kode sebelumnya
+promote              menjadikan deployment tertentu sebagai yang tayang
+deployment           satu versi aplikasi yang sudah dipasang di Vercel
+sensitive            variabel yang isinya tidak bisa dibuka lagi setelah disimpan
+.env.example         contekan format variabel, tanpa rahasia asli
+hidden file          file yang namanya diawali titik
+wildcard (*)         tanda "apa saja" di nama file
+dump                 menumpahkan isi database jadi file
+snapshot             pandangan beku ke database pada satu detik
+direct connection    sambungan langsung tanpa pooler
+verbose              melaporkan proses baris per baris
+relative path        jalur dihitung dari folder tempat berdiri
+absolute path        jalur dihitung dari akar, diawali /
+working directory    folder tempat saya sedang berdiri
+socket               pintu sambungan ke program di komputer yang sama
+role                 nama pengguna di dalam database
+unset                menghapus variabel dari terminal
+```
+
+## Yang mau dicoba
+
+```
+pg_dump ulang                            isi NEON_URL dengan benar, cek panjang dan awalannya
+pg_restore --list                        intip isi file dump, buktikan backupnya lengkap
+backup rutin                             nanti, setelah dump pertama berhasil
+Vercel rollback percobaan                malam saat tidak ada guru, lalu Manage dan promote lagi
+sslmode=verify-full                      ganti di DATABASE_URL, terpisah dan hati-hati
+cek angka Compute Neon                   sebulan sekali
+unduh PDF sertifikat CS50P               sebelum 30 Juni 2027
+catatan bukti dampak TahfidzFlow         jumlah guru, santri, sejak kapan dipakai
+```
