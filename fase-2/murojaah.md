@@ -1,3 +1,31 @@
 # Murojaah Fase 2
 
-Murojaah untuk materi fase 2. Murojaah CS50P yang lama (menulis ulang soal dari layar kosong) ada di [`cs50p/murojaah.md`](../cs50p/murojaah.md).
+Mengulang satu prosedur fase 2 dari layar kosong, supaya saya bukan cuma paham waktu dibimbing, tapi bisa menjalankannya sendiri.
+
+Murojaah CS50P yang lama tetap jalan tiap Minggu di [`cs50p/murojaah.md`](../cs50p/murojaah.md), supaya kode Python-nya tidak hilang.
+
+## Aturan
+
+```
+jadwal        setiap Sabtu jam 05.20
+tanpa         catatan, AI, Copilot
+boleh         membuka dokumentasi resmi
+aman          hanya prosedur yang cuma membaca data, atau dikerjakan di branch latihan
+              data TahfidzFlow yang sedang dipakai guru tidak disentuh
+ukurannya     hasil yang bisa dicek sendiri, misalnya file dump ada dan daftar tabelnya lengkap
+```
+
+Begitu masuk JavaScript nanti, bentuknya kembali seperti murojaah CS50P: menulis program kecil dari layar kosong.
+
+## Prosedur yang siap dimurojaah
+
+Hanya yang sudah pernah berhasil saya jalankan. Daftarnya bertambah setiap ada prosedur yang berhasil pertama kali.
+
+```
+restore ke branch latihan di Neon    berhasil Hari 3, 16 Desember (tabel Student 255 baris)
+pg_dump                              belum, masuk daftar begitu dump pertama berhasil
+```
+
+## Daftar murojaah
+
+Belum ada. Yang pertama Sabtu 19 Desember kalau pg_dump berhasil tanggal 18, kalau belum Sabtu 26 Desember.

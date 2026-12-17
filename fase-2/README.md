@@ -25,10 +25,19 @@ Pegangannya: satu jalur utama per fase, tidak menambah kursus baru sebelum yang 
 
 ```
 pengamanan-tahfidzflow.md    backup, restore, log error, rollback, sslmode
-murojaah.md                  murojaah fase 2
+murojaah.md                  murojaah fase 2, tiap Sabtu 05.20
 ```
 
 Satu file per topik, isinya dibagi per Hari. File baru menyusul sesuai urutan roadmap.
+
+## Murojaah mingguan
+
+```
+Sabtu 05.20    murojaah fase 2, satu prosedur dari layar kosong    fase-2/murojaah.md
+Minggu 05.20   murojaah CS50P, satu soal lama dari layar kosong    cs50p/murojaah.md
+```
+
+Keduanya tanpa catatan, tanpa AI, Copilot dimatikan, dokumentasi boleh dibuka. Yang harian (sesudah kuis) namanya pemanasan, bukan murojaah.
 
 ## Kuis harian
 
@@ -69,4 +78,6 @@ posisi roadmap        langkah 0, pengamanan TahfidzFlow: restore di branch terbu
                       log Vercel sudah dilihat, rollback baru dilihat,
                       pg_dump belum berhasil
 lanjut dari           pg_dump ulang (cs50p/setelah-sertifikat.md, Hari 4)
+murojaah fase 2       pertama Sabtu 19 Des kalau pg_dump berhasil 18 Des, kalau belum Sabtu 26 Des
+murojaah CS50P        berikutnya #14, Minggu 20 Des
 ```
