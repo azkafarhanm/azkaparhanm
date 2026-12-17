@@ -762,3 +762,106 @@ cek angka Compute Neon                   sebulan sekali
 unduh PDF sertifikat CS50P               sebelum 30 Juni 2027
 catatan bukti dampak TahfidzFlow         jumlah guru, santri, sejak kapan dipakai
 ```
+
+# Hari 4 - 17 Desember
+
+Sesi pendek. Isinya kuis #36, membahas nomor yang salah, lalu pemanasan dari materi Hari 3. pg_dump ulang sudah disiapkan langkahnya tapi belum saya jalankan, dilanjut besok.
+
+## Kuis #36
+
+15 soal: 8 kosakata dari Hari 3, 7 soal konsep (giliran Week 1 dan Week 5, ditambah ulangan `shuffle` dan `argv[1:]` dengan bentuk baru). Hasilnya **14/15**. `shuffle` dan `argv[1:]` kali ini benar. Yang salah nomor 13.
+
+Soalnya: `square` masih bug, isinya `return n + n`. Lalu ada tes ini:
+
+```
+def test_str():
+    with pytest.raises(TypeError):
+        square("cat")
+```
+
+Saya kira hasilnya TypeError, karena "cat" itu bukan angka. Ternyata `"cat" + "cat"` sama sekali tidak error, hasilnya `catcat`:
+
+```
+python3 -c 'print("cat" + "cat")'      catcat
+python3 -c 'print("cat" * "cat")'      TypeError
+```
+
+String boleh **ditambah** string (disambung), yang tidak boleh string **dikali** string. Karena bug-nya pakai `+`, TypeError yang ditunggu tes tidak pernah muncul, jadi pytest bilang:
+
+```
+FAILED  DID NOT RAISE TypeError
+```
+
+| Yang saya kira | Yang sebenarnya |
+|---|---|
+| "cat" bukan angka, pasti error | `+` pada string itu menyambung, tidak error |
+| tes hijau kalau tidak ada error | tes hijau kalau semuanya **sesuai harapan**; di sini harapannya justru ada error |
+
+Ibaratnya alarm kebakaran yang diuji pakai asap, tapi alarmnya diam. Tesnya gagal bukan karena ada error, tapi karena error yang diharapkan tidak berbunyi. Soal ini akan muncul lagi di dua kuis berikutnya dengan bentuk lain.
+
+## Pemanasan materi Hari 3
+
+Lima soal, dijawab dari ingatan. Nomor 1, 2, 5 benar, nomor 3 dan 4 baru setengah.
+
+**1. Kenapa pg_dump lewat direct, bukan pooler?** Jawaban saya: pg_dump itu snapshot, menangkap gambaran satu detik langsung semuanya dari database. Kalau pakai pooler takutnya bertabrakan, misalnya data hafalan diambil jam sekian, lalu ada guru menambah data baru jam sekian, jadinya tidak sinkron.
+
+Tambahannya: bahayanya bukan cuma tidak sinkron. Waktu di-restore, **foreign key menolak** nilai hafalan milik santri yang tidak ada di tabel Student. Jadi backupnya gagal dipakai tepat ketika dibutuhkan.
+
+**2. Restore 6 jam, branch, dan backup.** Jawaban saya: restore 6 jam bisa memperbaiki kesalahan asal belum lewat 6 jam. Branch itu salinan yang cuma menulis perubahannya saja. Backup itu di luar Neon, disimpan dalam file di komputer. Branch belum dihitung backup karena kalau akun Neon-nya bermasalah, branch ikut hilang.
+
+Istilah yang saya lupa ("read on write atau write on read") yang benar **copy-on-write**: disalin baru saat ada yang ditulis. Jadi branch tidak menyalin seluruh database, cuma mencatat perubahannya. Seperti santri yang tidak menulis ulang seluruh mushaf, cukup menandai ayat yang dikoreksi.
+
+**3. Kenapa isi NEON_URL cuma 16 huruf?** Jawaban saya: salah input, saya copy lalu paste ke situ dan ternyata salah.
+
+Yang lebih tepat: salahnya bukan di tempelannya. Setelah Enter pada `read -s`, terminal **diam karena sedang menunggu**. Saya kira perintahnya belum jalan, lalu mengetik `read -s NEON_URL` lagi, dan ketikan kedua itulah yang tersimpan sebagai isi variabel. Pas 16 huruf.
+
+```
+read -s NEON_URL       terminal diam, itu normal, sedang menunggu
+(klik kanan, Enter)    yang ditempel masuk ke NEON_URL
+```
+
+**4. Rollback di Vercel.** Jawaban saya: yang mundur itu kodenya, bukan datanya. Lalu klik Manage, dan habis itu bisa push lagi.
+
+Bagian pertama benar, data dan environment variable tidak ikut mundur. Tapi setelah rollback, push baru **ditahan**, tidak langsung tayang walaupun sudah di-push. Harus klik **Manage**, lalu **promote** deployment terbaru supaya versi baru tayang lagi untuk guru-guru.
+
+**5. Loket pooler di TahfidzFlow letaknya di mana?** Jawaban saya: di dalam Neon, bukan di Vercel, karena Vercel itu serverless. Benar, dan alamatnya mengandung `-pooler`.
+
+## pg_dump ulang: langkahnya sudah siap
+
+Belum dijalankan, dicatat supaya besok tinggal ikuti:
+
+```
+1. Neon > Connect, matikan Connection pooling, salin pakai tombol copy
+2. read -s NEON_URL       (terminal diam, langsung klik kanan, Enter)
+3. echo ${#NEON_URL}      harus lebih dari 100
+   echo ${NEON_URL:0:13}  harus postgresql://
+   echo "$NEON_URL" | grep -o "@[^/]*"   alamat server, tidak boleh ada -pooler
+4. mkdir -p /mnt/d/backup-tahfidzflow
+   pg_dump -Fc -v -d "$NEON_URL" -f /mnt/d/backup-tahfidzflow/tahfidzflow-2026-12-17.dump
+   ls -lh /mnt/d/backup-tahfidzflow
+```
+
+Sebelum itu ada latihan kecil supaya tidak terulang salah yang kemarin: `read -s COBA`, ketik `halo` saat terminal diam, Enter, lalu tebak dulu angka dari `echo ${#COBA}` sebelum menjalankannya.
+
+## Kosakata
+
+```
+DID NOT RAISE        pytest menunggu error tertentu, tapi error itu tidak muncul
+raise                memunculkan error dengan sengaja
+copy-on-write        disalin baru saat ada yang ditulis, cuma perubahannya yang dicatat
+promote              menjadikan deployment tertentu sebagai yang tayang
+```
+
+## Yang mau dicoba
+
+```
+read -s COBA                             latihan variabel, tebak dulu panjangnya
+pg_dump ulang                            ikuti langkah di atas, kirim hasil cek panjang dan ls
+pg_restore --list                        intip isi file dump, buktikan backupnya lengkap
+backup rutin                             nanti, setelah dump pertama berhasil
+Vercel rollback percobaan                malam saat tidak ada guru, lalu Manage dan promote lagi
+sslmode=verify-full                      ganti di DATABASE_URL, terpisah dan hati-hati
+cek angka Compute Neon                   sebulan sekali
+unduh PDF sertifikat CS50P               sebelum 30 Juni 2027
+catatan bukti dampak TahfidzFlow         jumlah guru, santri, sejak kapan dipakai
+```
