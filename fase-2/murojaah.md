@@ -23,9 +23,14 @@ Hanya yang sudah pernah berhasil saya jalankan. Daftarnya bertambah setiap ada p
 
 ```
 restore ke branch latihan di Neon    berhasil Hari 3, 16 Desember (tabel Student 255 baris)
-pg_dump                              belum, masuk daftar begitu dump pertama berhasil
+pg_dump                              berhasil Hari 5, 18 Desember (file 570K, semua tabel)
+pg_restore --list                    berhasil Hari 5, 18 Desember (264 entri, 28 tabel + isinya)
+restore dump ke database percobaan   berhasil Hari 5, 18 Desember (branch latihan, database
+                                     restore_test, Student 255 sama dengan production)
 ```
+
+Satu yang tidak boleh dimurojaah sembarangan: restore **selalu** ke database percobaan di branch latihan, tidak pernah ke database production.
 
 ## Daftar murojaah
 
-Belum ada. Yang pertama Sabtu 19 Desember kalau pg_dump berhasil tanggal 18, kalau belum Sabtu 26 Desember.
+Belum ada. Yang pertama Sabtu 19 Desember 05.20 (pg_dump berhasil tanggal 18).

@@ -64,20 +64,31 @@ Soal yang salah muncul lagi di dua kuis berikutnya dengan bentuk berbeda.
 
 ## Posisi terakhir
 
-Diperbarui setiap tutup sesi. Terakhir: 17 Desember 2026, sesudah Hari 4.
+Diperbarui setiap tutup sesi. Terakhir: 18 Desember 2026, sesudah Hari 5.
 
 ```
-kuis terakhir         #36, 14/15, salah nomor 13 (pytest.raises dan DID NOT RAISE)
-kuis berikutnya       #37, giliran Week 2 dan Week 6 (giliran lama yang terakhir)
-                      sesudahnya #38 = Week 3 dan Week 8
-wajib diulang         pytest.raises / DID NOT RAISE    di #37 dan #38, bentuk berbeda
-                      shuffle                          sekali lagi di #37
-pemanasan berikutnya  read -s: ketikan kedua yang tersimpan, bukan tempelan
-                      setelah rollback: push ditahan sampai Manage lalu promote
-posisi roadmap        langkah 0, pengamanan TahfidzFlow: restore di branch terbukti,
-                      log Vercel sudah dilihat, rollback baru dilihat,
-                      pg_dump belum berhasil
-lanjut dari           pg_dump ulang (cs50p/setelah-sertifikat.md, Hari 4)
-murojaah fase 2       pertama Sabtu 19 Des kalau pg_dump berhasil 18 Des, kalau belum Sabtu 26 Des
-murojaah CS50P        berikutnya #14, Minggu 20 Des
+kuis terakhir         #37, 15/16, salah nomor 7 (pg_restore --list cuma menampilkan daftar isi,
+                      database tidak disentuh)
+kuis berikutnya       #38, giliran Week 3 dan Week 8
+                      kosakata: 2 dari 3 soal diambil dari kosakata CS50P Week 3 dan Week 8,
+                      1 dari bacaan fase 2 (aturan baru mulai #38, berlaku seterusnya
+                      ikut giliran minggu)
+wajib diulang         pg_restore --list                  di #38 dan #39, bentuk berbeda
+                      pytest.raises / DID NOT RAISE      sekali lagi di #38
+                      (shuffle sudah selesai, benar di #37)
+pemanasan berikutnya  materi Hari 5:
+                      ${x#*/} lawan ${x##*/} (dan % %%), wildcard bukan regex, * nol atau lebih
+                      kutip satu membungkus semua di psql: kenapa jadi role "azka" does not exist
+                      arti --no-owner dan --no-privileges
+                      printf "NEON_URL='%s'\n" dan > yang butuh nama file
+                      arti -rw------- dan chmod 600
+                      ulangan: tiga cek isi NEON_URL (yang kemarin lupa: cek panjang)
+posisi roadmap        langkah 0, pengamanan TahfidzFlow:
+                      pg_dump berhasil, restore ke database percobaan terbukti (255 = 255),
+                      backup otomatis langkah 2 dari 3 (file rahasia backup.env sudah dibuat,
+                      tinggal tes source)
+lanjut dari           tes source backup.env, lalu backup.sh, lalu Task Scheduler
+                      (fase-2/pengamanan-tahfidzflow.md, Hari 5, Yang mau dicoba)
+murojaah fase 2       pertama Sabtu 19 Des 05.20, pilih dari daftar di fase-2/murojaah.md
+murojaah CS50P        berikutnya #14, Minggu 20 Des 05.20
 ```
