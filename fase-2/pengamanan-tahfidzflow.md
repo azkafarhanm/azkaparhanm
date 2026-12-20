@@ -365,3 +365,241 @@ cek angka Compute Neon                   sebulan sekali
 unduh PDF sertifikat CS50P               sebelum 30 Juni 2027
 catatan bukti dampak TahfidzFlow         jumlah guru, santri, sejak kapan dipakai
 ```
+
+# Hari 6 - 19 Desember (Sabtu)
+
+Sesi pagi. Kuis #38 dan pemanasan, lalu lanjut langkah backup otomatis: tes `source backup.env` berhasil (145), dan **backup.sh versi pertama jalan**, dump-nya sekarang bertanggal sendiri. Langkah pengaman -pooler sudah dikirim tapi belum saya coba.
+
+## Murojaah fase 2 pertama: terlewat
+
+Sabtu ini harusnya murojaah fase 2 yang pertama. Sarannya murojaah dulu baru kuis, karena soal kuisnya memuat perintah pg_restore, jadi kalau kuis duluan murojaahnya sudah tidak dari layar kosong lagi. Saya kerjakan kuis dulu. Sesudah kuis masih ditawari murojaah pg_dump (perintahnya tidak muncul di kuis), tapi saya pilih langsung pemanasan. Jadi murojaah fase 2 pertama pindah ke **Sabtu 26 Desember 05.20**.
+
+## Kuis #38
+
+16 soal: 8 soal fase 2 (pg_restore, `${x%/*}`, urutan foreign key, SELECT lawan DELETE, kutip dua di nama tabel, `--no-privilages`, kenapa backup dijadwal, kenapa backup.env tidak di `/mnt/d`), ulangan `pytest.raises`, CS50P Week 3 dan Week 8, 2 kosakata CS50P (aturan baru mulai kuis ini) dan 1 kosakata fase 2. Hasilnya **12/16**. `pytest.raises` kali ini benar, jadi ulangannya selesai.
+
+Yang salah semuanya materi Hari 5 yang baru kemarin:
+
+```
+1.  pg_restore --list ... | grep Student     salah dua kali berturut-turut (kemarin juga)
+    --list cuma membaca daftar isi file dump di laptop, Neon tidak disambung sama sekali,
+    lalu grep menyaring baris yang ada kata Student
+
+2.  echo "${x%/*}"                            hasilnya /mnt/d/backup-tahfidzflow
+    % membuang dari belakang sesingkat mungkin, cuma /nama-file.dump yang terbuang,
+    yang tersisa foldernya. Yang menyisakan nama file itu ##*/
+
+5.  SELECT count(*) FROM Student;             ERROR: relation "student" does not exist
+    tanpa kutip dua, Postgres mengecilkan nama tabel jadi student,
+    padahal tabelnya Student dengan S besar
+
+16. source                                    membaca file lalu menjalankan isinya di bash yang sedang jalan
+    menampilkan isi file itu cat, mengunci file itu chmod
+```
+
+Ibarat daftar surat di mushaf lagi untuk nomor 1: dibuka daftar isinya, mushafnya tidak dibaca. Nomor 1 bisa saya buktikan sendiri: matikan WiFi, jalankan `pg_restore --list tahfidzflow-2026-12-18.dump | grep Student`. Kalau tanpa internet daftarnya tetap keluar, berarti memang tidak menyambung ke Neon. Belum saya coba.
+
+## Pemanasan materi Hari 5
+
+Lima soal, nomor 4 dan 5 benar, nomor 1, 2, 3 setengah.
+
+```
+1. psql dengan kutip satu yang salah tempat, kenapa role "azka"      setengah
+2. arti --no-owner dan --no-privileges                              setengah
+3. dua NEON_URL di printf, dan > tanpa nama file                     setengah
+4. -rw------- dan chmod 600                                          benar
+5. tiga cek isi NEON_URL                                             benar (cek panjang sekarang ingat)
+```
+
+**Nomor 1.** Saya kira errornya karena query-nya tidak diapit kutip satu. Ternyata bukan. Kutip satunya membungkus **semuanya**, termasuk `$LATIHAN_URL`, dan di dalam kutip satu bash tidak mengganti variabel dengan isinya. psql tidak dapat alamat, lalu mencari database di laptop sendiri dengan nama akun Linux saya, azka.
+
+**Nomor 2.** `--no-owner` saya ingat (intinya pemilik aslinya tidak dipakai, diganti akun yang login), `--no-privileges` saya lupa. Artinya pengaturan hak akses (GRANT) dari backup tidak disalin, karena isinya aturan milik cloud_admin yang tidak bisa dipasang di database percobaan.
+
+**Nomor 3.** Saya mencampur label dan isi, lalu mengira `>` tanpa nama file menghasilkan role azka. Yang benar:
+
+```
+NEON_URL='%s'     tanpa $, label (nama variabel) yang ditulis apa adanya ke file
+"$NEON_URL"       pakai $, isinya, alamat database yang mengisi %s
+printf ... >      syntax error near unexpected token `newline', karena > butuh tujuan
+```
+
+Error role azka itu khusus urusan psql yang tidak menerima alamat, seperti nomor 1.
+
+## Percobaan kutip dan > tanpa tujuan
+
+```
+X=halo
+echo "$X"        halo
+echo '$X'        $X
+echo halo >      -bash: syntax error near unexpected token `newline'
+```
+
+Kutip satu menampilkan apa adanya, kutip dua mengambil isi variabel. Ini sudah saya pahami.
+
+Baris ketiga sempat bikin saya bingung, saya kira `halo` di situ isi value yang mau disimpan langsung tanpa menyebut variabelnya. Ternyata bukan. `halo` di situ cuma tulisan biasa, bukan isi X, dan tidak ada yang disimpan. Baris itu cuma membuktikan `>` tanpa tujuan langsung ditolak bash.
+
+## Tes source backup.env: 145
+
+```
+bash -c 'source ~/.config/tahfidzflow/backup.env; echo ${#NEON_URL}'
+145
+```
+
+145 persis panjang alamat Neon saya, jadi bash yang masih bersih bisa membaca backup.env lewat `source`, sama seperti nanti waktu backup.sh jalan sendiri. **Langkah 2 (file rahasia) selesai.**
+
+```
+bash -c          c = command, jalankan tulisan di dalam kutip sebagai perintah di bash baru,
+                 lalu bash baru itu langsung tutup. Tanpa -c, bash mengira itu nama file skrip
+kutip satu       di sini sengaja, supaya bash yang sedang saya pakai tidak mengganti
+                 ${#NEON_URL} duluan. Kebalikan dari kasus psql, di mana kutip satu jadi masalah
+;                perintah pertama selesai, lanjut perintah berikutnya, dalam satu baris
+```
+
+`-c` di bash dan `-c` di psql singkatannya sama-sama command, tapi isinya beda: di bash perintah terminal, di psql perintah SQL.
+
+Titik koma di bash juga beda dengan titik koma di SQL. Di bash, `;` memisahkan dua perintah. Di SQL, `;` menandai query sudah selesai. Di `psql -c` boleh tanpa titik koma, tapi kalau mengetik langsung di dalam psql, query baru jalan sesudah ada titik koma.
+
+## backup.sh versi pertama
+
+`nano` itu editor teks di dalam terminal. Simpan Ctrl+O lalu Enter, keluar Ctrl+X.
+
+```
+mkdir -p ~/scripts
+nano ~/scripts/backup.sh
+```
+
+Isinya (tidak ada rahasia di sini, alamatnya diambil dari backup.env):
+
+```
+#!/bin/bash
+set -eu
+
+source ~/.config/tahfidzflow/backup.env
+
+FOLDER=/mnt/d/backup-tahfidzflow
+TANGGAL=$(date +%Y-%m-%d)
+FILE="$FOLDER/tahfidzflow-$TANGGAL.dump"
+
+pg_dump -Fc -d "$NEON_URL" -f "$FILE"
+
+ls -lh "$FILE"
+```
+
+Arti tiap bagian:
+
+```
+#!/bin/bash          baris pembuka, tanda file ini dijalankan bash (#! /bin/bash pakai spasi juga jalan)
+set -eu              -e berhenti begitu ada perintah yang gagal
+                     -u berhenti kalau ada variabel yang belum diisi
+source ...           mengisi NEON_URL dari file rahasia
+$(date +%Y-%m-%d)    jalankan date, hasilnya dimasukkan ke TANGGAL
+FILE="..."           nama file lengkap, misalnya tahfidzflow-2026-12-19.dump
+pg_dump -Fc ...      sama dengan pg_dump Hari 5, tanpa -v supaya tidak ramai
+ls -lh "$FILE"       bukti di akhir: file ada, berapa ukurannya
+```
+
+`-u` itu penting. Kalau suatu hari NEON_URL kosong, skrip langsung berhenti. Tanpa `-u`, pg_dump tetap jalan lalu mencari database di laptop, sama seperti error role azka.
+
+### Sintaks date
+
+`date` tanpa tambahan menampilkan tanggal dan jam lengkap. `+...` artinya "tampilkan dengan format buatanku sendiri". Setiap `%` + huruf diganti satu bagian tanggal, mirip `%s` di printf.
+
+```
+date +%Y-%m-%d    2026-12-19
+%Y                tahun 4 angka (Year), 2026
+%y                tahun 2 angka, 26
+%m                bulan (month), 12
+%d                tanggal (day), 19
+%M                menit, bukan bulan (M besar)
+%H                jam
+-                 strip biasa, ditulis apa adanya
+```
+
+Saya kira `+` itu yang membuat tahunnya jadi 4 angka. Ternyata bukan. `+` cuma memberi tahu date "sesudah ini format buatanku". Yang membuat 4 angka itu `Y` besar. Kalau tanpa `+`, date mengira tulisan itu tanggal baru yang mau dipasang ke jam laptop, dan karena bukan tanggal, ditolak `date: invalid date '%Y-%m-%d'`.
+
+Urutan tahun-bulan-tanggal sengaja dipakai supaya file backup berurutan rapi kalau diurutkan berdasarkan nama. Daftar lengkapnya ada di `date --help`.
+
+### Dua kesalahan di nano
+
+Percobaan pertama:
+
+```
+bash backup.sh
+backup.sh: line 5: source: filename argument required
+source: usage: source filename [arguments]
+```
+
+**1. `source` dan alamat filenya terpisah dua baris.** Bagi bash, ganti baris artinya perintahnya selesai. Jadi di baris 5 bash menjalankan `source` tanpa nama file. Satukan jadi satu baris:
+
+```
+source ~/.config/tahfidzflow/backup.env
+```
+
+**2. `ls -ls`, harusnya `ls -lh`.** Tidak error, tapi `-s` menampilkan ukuran dalam blok disk, angkanya membingungkan. `-h` itu human-readable, jadi tampil 570K.
+
+Sesudah diperbaiki:
+
+```
+bash backup.sh
+-rwxrwxrwx 1 azka azka 570K Dec 19  2026 /mnt/d/backup-tahfidzflow/tahfidzflow-2026-12-19.dump
+```
+
+**backup.sh jalan.** 570K, sama besar dengan dump Hari 5. Perintah ini cuma membaca database production, jadi aman walaupun guru sedang memakai TahfidzFlow.
+
+`-rwxrwxrwx` artinya semua orang boleh baca, tulis, jalankan (`x` = execute). Ini bukan salah saya: `/mnt/d` itu drive D milik Windows, dan WSL di sana tidak memakai aturan izin Linux, jadi `chmod 600` pun tidak berpengaruh. Laptop ini cuma saya yang pakai, jadi untuk sekarang aman. Yang penting dump **jangan pernah** masuk GitHub atau dikirim ke orang lain, karena isinya seluruh data TahfidzFlow.
+
+## Langkah berikutnya: pengaman -pooler (belum dicoba)
+
+Supaya kalau suatu hari alamat di backup.env ternyata lewat pooler, skrip berhenti sebelum pg_dump jalan. Pasang di bawah baris `source`:
+
+```
+if [[ "$NEON_URL" == *-pooler* ]]; then
+    echo "NEON_URL lewat pooler, backup dibatalkan"
+    exit 1
+fi
+```
+
+```
+if ... then ... else ... fi    seperti if/else di Python, fi itu if dibalik (penutup)
+[[ ... ]]                      tempat membandingkan
+== *-pooler*                   ada tulisan -pooler di bagian mana pun (wildcard, * nol huruf atau lebih)
+exit 1                         keluar dengan tanda gagal (0 berhasil, selain 0 gagal)
+echo $?                        angka keluar dari perintah sebelumnya
+```
+
+Task Scheduler nanti membaca angka keluar ini untuk tahu backup-nya berhasil atau tidak.
+
+## Kosakata
+
+```
+command (-c)             perintah, bash -c = jalankan tulisan ini sebagai perintah
+semicolon (;)            pemisah dua perintah dalam satu baris
+argument                 bahan yang diberikan ke perintah (filename argument required = nama file belum diberikan)
+usage                    cara pakai yang benar, muncul kalau perintahnya salah
+format                   bentuk tampilan, date +FORMAT
+command substitution     $(...), jalankan perintah lalu hasilnya dipakai sebagai teks
+shebang (#!)             baris pertama skrip, menunjuk program yang menjalankannya
+text editor (nano)       program untuk menulis file teks di terminal
+errexit (set -e)         berhenti begitu ada perintah yang gagal
+nounset (set -u)         berhenti kalau ada variabel yang belum diisi
+execute (x)              izin menjalankan file
+exit status ($?)         angka keluar perintah, 0 berhasil, selain 0 gagal
+relation                 istilah Postgres untuk tabel
+```
+
+## Yang mau dicoba
+
+```
+pengaman -pooler di backup.sh            tebak dulu dua baris bash -c (kena / aman), pasang blok if
+                                         di bawah source, bash ~/scripts/backup.sh, echo $? harus 0
+bukti pg_restore --list tanpa internet   matikan WiFi, pg_restore --list ... | grep Student, tebak dulu
+hapus dump lama                          backup.sh cuma menyimpan beberapa file terakhir
+jadwal otomatis                          Windows Task Scheduler saat login, ide shutdown otomatis menyusul
+                                         (tentukan jam biasanya laptop dimatikan)
+pelajaran khusus sintaks terminal        variabel, ${}, kutip satu dan dua, pipe, grep, regex lawan wildcard
+Vercel rollback percobaan                malam saat tidak ada guru, lalu Manage dan promote lagi
+sslmode=verify-full                      ganti di DATABASE_URL, terpisah dan hati-hati
+cek angka Compute Neon                   sebulan sekali
+unduh PDF sertifikat CS50P               sebelum 30 Juni 2027
+catatan bukti dampak TahfidzFlow         jumlah guru, santri, sejak kapan dipakai
+```

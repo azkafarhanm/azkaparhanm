@@ -27,10 +27,12 @@ pg_dump                              berhasil Hari 5, 18 Desember (file 570K, se
 pg_restore --list                    berhasil Hari 5, 18 Desember (264 entri, 28 tabel + isinya)
 restore dump ke database percobaan   berhasil Hari 5, 18 Desember (branch latihan, database
                                      restore_test, Student 255 sama dengan production)
+backup.sh versi pertama              berhasil Hari 6, 19 Desember (dump bertanggal otomatis
+                                     tahfidzflow-2026-12-19.dump, 570K)
 ```
 
 Satu yang tidak boleh dimurojaah sembarangan: restore **selalu** ke database percobaan di branch latihan, tidak pernah ke database production.
 
 ## Daftar murojaah
 
-Belum ada. Yang pertama Sabtu 19 Desember 05.20 (pg_dump berhasil tanggal 18).
+Belum ada. Sabtu 19 Desember terlewat (kuis dikerjakan duluan, lalu langsung pemanasan). Yang pertama jadi Sabtu 26 Desember 05.20.

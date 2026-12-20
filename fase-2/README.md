@@ -64,31 +64,39 @@ Soal yang salah muncul lagi di dua kuis berikutnya dengan bentuk berbeda.
 
 ## Posisi terakhir
 
-Diperbarui setiap tutup sesi. Terakhir: 18 Desember 2026, sesudah Hari 5.
+Diperbarui setiap tutup sesi. Terakhir: 19 Desember 2026, sesudah Hari 6 (ditulis 20 Desember).
 
 ```
-kuis terakhir         #37, 15/16, salah nomor 7 (pg_restore --list cuma menampilkan daftar isi,
-                      database tidak disentuh)
-kuis berikutnya       #38, giliran Week 3 dan Week 8
-                      kosakata: 2 dari 3 soal diambil dari kosakata CS50P Week 3 dan Week 8,
-                      1 dari bacaan fase 2 (aturan baru mulai #38, berlaku seterusnya
-                      ikut giliran minggu)
-wajib diulang         pg_restore --list                  di #38 dan #39, bentuk berbeda
-                      pytest.raises / DID NOT RAISE      sekali lagi di #38
-                      (shuffle sudah selesai, benar di #37)
-pemanasan berikutnya  materi Hari 5:
-                      ${x#*/} lawan ${x##*/} (dan % %%), wildcard bukan regex, * nol atau lebih
-                      kutip satu membungkus semua di psql: kenapa jadi role "azka" does not exist
-                      arti --no-owner dan --no-privileges
-                      printf "NEON_URL='%s'\n" dan > yang butuh nama file
-                      arti -rw------- dan chmod 600
-                      ulangan: tiga cek isi NEON_URL (yang kemarin lupa: cek panjang)
+kuis terakhir         #38, 12/16, salah nomor:
+                      1  pg_restore --list ... | grep Student (salah dua kali berturut-turut)
+                      2  ${x%/*} (hasilnya foldernya, bukan nama file)
+                      5  FROM Student tanpa kutip dua (relation "student" does not exist)
+                      16 source (membaca file lalu menjalankan isinya)
+kuis berikutnya       #39, giliran Week 4 dan Week 9
+                      kosakata: 2 dari 3 soal dari kosakata CS50P Week 4 dan Week 9,
+                      1 dari bacaan fase 2
+wajib diulang         pg_restore --list | grep           di #39 dan #40, bentuk berbeda
+                      ${x%/*} (dan # ## %%)               di #39 dan #40
+                      kutip dua di nama tabel SQL         di #39 dan #40
+                      source                              di #39 dan #40
+                      (pytest.raises sudah selesai, benar di #38)
+pemanasan berikutnya  materi Hari 6:
+                      bash -c (c = command) dan kutip satu yang sengaja di tes source
+                      titik koma ; di bash lawan di SQL
+                      date +%Y-%m-%d: gunanya +, %Y lawan %y, %M itu menit
+                      set -eu, kenapa -u penting (NEON_URL kosong)
+                      source terpisah dua baris -> filename argument required
+                      -rwxrwxrwx di /mnt/d (chmod tidak berlaku di drive Windows)
+                      ulangan yang masih setengah di pemanasan Hari 6:
+                      kutip satu membungkus $LATIHAN_URL -> role "azka" does not exist
+                      arti --no-privileges
+                      > tanpa tujuan -> syntax error near unexpected token newline
 posisi roadmap        langkah 0, pengamanan TahfidzFlow:
-                      pg_dump berhasil, restore ke database percobaan terbukti (255 = 255),
-                      backup otomatis langkah 2 dari 3 (file rahasia backup.env sudah dibuat,
-                      tinggal tes source)
-lanjut dari           tes source backup.env, lalu backup.sh, lalu Task Scheduler
-                      (fase-2/pengamanan-tahfidzflow.md, Hari 5, Yang mau dicoba)
-murojaah fase 2       pertama Sabtu 19 Des 05.20, pilih dari daftar di fase-2/murojaah.md
-murojaah CS50P        berikutnya #14, Minggu 20 Des 05.20
+                      backup otomatis: file rahasia selesai (source 145),
+                      backup.sh versi pertama jalan (dump bertanggal otomatis, 570K)
+lanjut dari           pengaman -pooler di backup.sh (langkahnya sudah ditulis), lalu hapus dump lama,
+                      lalu Task Scheduler (fase-2/pengamanan-tahfidzflow.md, Hari 6, Yang mau dicoba)
+murojaah fase 2       19 Des terlewat (kuis duluan), yang pertama jadi Sabtu 26 Des 05.20,
+                      pilih dari daftar di fase-2/murojaah.md
+murojaah CS50P        #14 selesai Minggu 20 Des, berikutnya #15, Minggu 27 Des 05.20
 ```
