@@ -963,7 +963,54 @@ print("\n")    DUA - satu dari "\n", satu lagi dari end="\n" bawaan print
 
 Perhatikan juga: soalnya **tidak meminta baris kosong sama sekali**. Jadi versi lama saya pun sebenarnya sudah kelebihan satu.
 
-## Yang mau dicoba
+## Versi akhir dan keputusannya
 
-- Hapus `print("\n")` seluruhnya, jalankan lagi dengan `tortilla` dan `sweet potato`, lalu bandingkan keluarannya dengan yang diminta soal.
-- Jalankan check50 sekali lagi sesudah itu. Kalau tetap hijau, berarti selama ini ada tiga versi berbeda yang sama-sama lolos - dan cuma satu yang benar-benar cocok dengan soalnya.
+Laporannya saya pindahkan ke luar, sesudah `while` selesai, sejajar dengan `grocery = {}`. Pembagiannya jadi: `while` dan `try` mengumpulkan, `except` cuma `break`, laporan dicetak sesudahnya. check50 hijau semua.
+
+Sebelum sampai ke situ saya sempat salah pindah: loop `for`-nya saya taruh **di dalam** `try` dengan isi `pass`, lalu `print`-nya saya pindahkan ke `except`. Diuji dengan banana tiga kali, hasilnya `3 BANANA` dan kelihatan benar. Ternyata lolos karena kebetulan. Tiga percobaan membongkarnya:
+
+```
+banana, banana, banana      3 BANANA      benar
+mango, sugar, mango         1 SUGAR       MANGO hilang
+langsung EOF, tanpa input    NameError: name 'value' is not defined
+```
+
+Yang terjadi: loop itu **tetap berputar** tiap kali saya mengetik satu barang, mengurutkan ulang seluruh dictionary, menyusurinya sampai habis, lalu tidak mengerjakan apa-apa karena isinya `pass`. Yang tersisa cuma `key` dan `value` berisi singgahan terakhirnya. Itulah yang dicetak.
+
+Dan "terakhir" di situ artinya **terakhir menurut abjad, bukan terakhir saya ketik** - buktinya saya mengetik mango paling akhir tapi yang keluar sugar.
+
+Dua hal yang dulu saya campur, sekarang terpisah:
+
+```
+urutan di dictionary   BANANA, APPLE   sesuai urutan mengetik, tidak dipakai siapa pun
+urutan jalannya loop   APPLE, BANANA   dari list baru buatan sorted
+```
+
+`sorted` tidak mengubah dictionary-nya sama sekali - dia membuat list BARU, dan list itulah yang menentukan jalur loop. Catatan lama saya sejak 21 November, muncul lagi di bentuk yang berbeda.
+
+Soal NameError-nya, jejak langkah demi langkahnya:
+
+```
+Kasus A - mengetik banana dulu, baru Ctrl+D
+  input() dapat "BANANA"              jalan
+  grocery[item] = ... + 1             jalan
+  for key, value in sorted(...)       berputar -> key dan value LAHIR
+  input() kedua -> EOFError           lompat ke except
+  print(value, key)                   ada isinya, tercetak
+
+Kasus B - langsung Ctrl+D
+  input() -> EOFError                 lompat ke except SEKARANG JUGA
+  grocery[item] = ... + 1             TIDAK PERNAH DIJALANKAN
+  for key, value in sorted(...)       TIDAK PERNAH DIJALANKAN
+  print(value, key)                   namanya tidak ada -> NameError
+```
+
+Jadi `key` dan `value` itu lahirnya di kepala loop. Loop yang tidak pernah berputar tidak melahirkan apa pun. Bandingkan dengan `grocery` yang lahir di baris pertama, sebelum loop apa pun - dia selalu ada walaupun kosong.
+
+Dan `print` tidak mengambil dari listnya. Listnya sudah bubar. Yang dibaca `print` cuma dua variabel biasa yang kebetulan masih berisi timpaan terakhir loop - sama dengan temuan 2 Desember waktu `print(student)` masih keluar Ron sesudah loop selesai.
+
+## Hasil akhirnya dibandingkan versi lama
+
+Keluarannya **sama persis karakter demi karakter** dengan versi lama saya. Jadi kesimpulan murojaah kali ini: strukturnya dulu memang sudah benar. Yang bertambah hari ini nama variabel yang lebih baik, plus alasan kenapa strukturnya harus begitu. Dulu saya menulisnya benar tanpa tahu sebabnya.
+
+Satu baris kosong di depan dari `print()` di dalam `except` saya **biarkan dengan sengaja** - supaya tampilan di terminal lebih lega. Soalnya sendiri tidak memintanya dan check50 memaafkannya, jadi ini pilihan, bukan kelalaian.
