@@ -603,3 +603,191 @@ cek angka Compute Neon                   sebulan sekali
 unduh PDF sertifikat CS50P               sebelum 30 Juni 2027
 catatan bukti dampak TahfidzFlow         jumlah guru, santri, sejak kapan dipakai
 ```
+
+# Hari 7 - 20 Desember (Minggu)
+
+Pagi murojaah CS50P #14 (Grocery List), catatannya di [`cs50p/murojaah.md`](../cs50p/murojaah.md). Siang kuis #39, lalu tiga soal yang salah lagi saya buktikan langsung di terminal, pemanasan materi Hari 6, dan percobaan kutip satu lawan kutip dua di `bash -c`. Dua tes pengaman -pooler sudah dikirim tapi belum saya jalankan.
+
+## Kuis #39
+
+15 soal: nomor 1 sampai 4 ulangan dari kuis #38 dengan bentuk lain, 5 sampai 8 materi backup.sh Hari 6, 9 sampai 12 CS50P Week 4 dan Week 9, 13 sampai 15 kosakata. Hasilnya **9/15**.
+
+Kutip dua di nama tabel (nomor 3) kali ini benar. Yang salah:
+
+```
+1.  pg_restore --list tidak menyambung ke database    salah tiga kali berturut-turut
+2.  ${x##*/} lawan ${x%/*}                             salah dua kali
+4.  bash baru tidak membawa variabel dari terminal     baris source dihapus -> NEON_URL: unbound variable
+10. __name__ di file yang di-import                    isinya nama filenya sendiri, "sayings"
+                                                       "__main__" cuma untuk file yang dijalankan langsung
+11. generator                                          sekali pakai: [0, 1, 2] lalu [], tanpa error
+14. terbuai rasa aman palsu                            lulled into a false sense of security
+                                                       lulled dari lullaby, lagu nina bobo
+```
+
+Karena nomor 1, 2, 4 salah lagi, ketiganya saya buktikan sendiri di terminal. Tebak dulu, baru Enter.
+
+## A. pg_restore --list dengan WiFi mati
+
+Pertama saya salah ketik `cd` di depan nama file dump, keluar `Not a directory`. `cd` itu change directory, cuma untuk pindah folder. Sesudah diganti:
+
+```
+pg_restore --list backup-tahfidzflow/tahfidzflow-2026-12-19.dump | grep Student
+```
+
+WiFi mati, tapi daftarnya **tetap keluar**, 14 baris:
+
+```
+TABLE dan TABLE DATA    1 + 1
+CONSTRAINT pkey         1
+INDEX                   8 (termasuk fullName_trgm dan nisn_key)
+FK CONSTRAINT           3 (academicClassId, classGroupId, teacherId)
+```
+
+Terbukti: `--list` cuma membaca daftar isi file dump di laptop, Neon sama sekali tidak disambung. Seperti membuka daftar surat di belakang mushaf, mushafnya tidak dibaca.
+
+## B. ${x##*/} lawan ${x%/*}
+
+```
+x="/mnt/d/backup-tahfidzflow/tahfidzflow-2026-12-19.dump"
+echo "${x##*/}"     tahfidzflow-2026-12-19.dump
+echo "${x%/*}"      /mnt/d/backup-tahfidzflow
+```
+
+Jembatan ingatannya dari keyboard: `#` (Shift+3) ada di **kiri** `$`, `%` (Shift+5) di **kanan** `$`. Jadi `#` membuang dari depan, `%` membuang dari belakang.
+
+```
+##*/    buang dari depan sepanjang mungkin sampai / terakhir    sisa nama file
+%/*     buang dari belakang sesingkat mungkin mulai / terakhir  sisa folder
+```
+
+Sempat lupa kutip penutup di `echo "${x##*/}`, muncul `>` (bash menunggu kutipnya ditutup). Keluar pakai Ctrl+C.
+
+## C. bash baru tidak membawa variabel
+
+```
+COBA=halo
+echo "${COBA}"                    halo
+bash -c 'set -u; echo "$COBA"'    bash: line 1: COBA: unbound variable
+```
+
+Saya bingung, kok unbound variable, padahal COBA jelas ada isinya. Ternyata `COBA=halo` cuma tersimpan di bash yang sedang saya pakai. `bash -c` membuka bash baru yang masih bersih, dan variabel biasa tidak ikut terbawa. Ibarat catatan di papan tulis kelas saya, kelas sebelah tidak bisa melihatnya.
+
+`set -u`: u itu unset (belum diisi), nama panjangnya nounset. Bash langsung berhenti dengan error kalau ada variabel yang dipakai tapi belum diisi. Tanpa `-u`, bash diam saja dan mencetak baris kosong.
+
+Lalu saya coba sendiri:
+
+```
+export COBA
+bash -c 'set -u; echo "$COBA"'    halo
+```
+
+Oh iya, ternyata keluar. `export` artinya variabel ini ikut dibawa ke bash baru. Tapi:
+
+```
+export cuma selama terminal itu terbuka    terminal ditutup, COBA hilang
+NEON_URL sengaja tidak di-export           kalau di-export, alamat rahasia ikut ke setiap program
+                                           yang dijalankan dari terminal itu
+backup.sh tetap pakai source               nanti dijalankan Task Scheduler di terminal baru,
+                                           jadi dia mengisi NEON_URL sendiri dari backup.env
+```
+
+## Pemanasan materi Hari 6
+
+```
+1. bash -c dan kutip satu di tes source      setengah  (c = command benar, alasan kutip satu keliru)
+2. date +%Y-%m-%d                            benar
+3. titik koma ; di bash dan di SQL           setengah  (SQL tidak saya jawab)
+4. -rwxrwxrwx di /mnt/d                      salah
+5. --no-privileges dan role "azka"           salah / setengah
+```
+
+**Nomor 1.** Saya jawab kutip satu dipakai karena "itu satu perintah". Yang benar: supaya bash yang sedang saya pakai tidak mengganti `${#NEON_URL}` duluan. Di bash luar NEON_URL belum diisi, jadi kalau kutip dua, yang sampai ke bash baru sudah jadi `echo 0`. Ini saya buktikan di percobaan berikutnya.
+
+**Nomor 3.** Saya tulis "titik dua", maksudnya titik koma. Di bash: perintah selesai, lanjut perintah berikutnya. Di SQL: query sudah selesai. Di `psql -c` boleh tanpa titik koma, tapi kalau mengetik langsung di dalam psql, query baru jalan sesudah ada titik koma.
+
+**Nomor 4.** Saya kira karena saya tidak memasang chmod 600. Bukan. `/mnt/d` itu drive D milik Windows, WSL tidak memakai aturan izin Linux di sana, jadi chmod 600 pun tidak berpengaruh. `rwx` = read, write, execute (baca, tulis, jalankan), bukan cuma read and write.
+
+**Nomor 5.** Saya ingatnya `--no-privileges` itu "diberikan hak admin". Kebalikannya: aturan hak akses (GRANT) dari backup **tidak** disalin, karena itu aturan milik akun Neon yang tidak bisa dipasang di database percobaan. Ini sudah ketiga kalinya saya keliru. Untuk role azka, saya benar bahwa psql mencari di laptop dengan nama azka, tapi penyebabnya kurang: kutip satu membungkus `$LATIHAN_URL`, bash tidak mengganti isinya, jadi psql tidak dapat alamat sama sekali.
+
+## Kutip dua lawan kutip satu di bash -c
+
+Percobaan pertama, tanpa `X=luar` dulu:
+
+```
+bash -c "X=dalam; echo $X"     (baris kosong)
+bash -c 'X=dalam; echo $X'     dalam
+```
+
+Awalnya saya kira yang kutip dua kosong karena bash-nya baru, jadi tidak bisa mengambil isi dari luar. Lalu saya tanya: kan X-nya ada value-nya, dalam? Ternyata masalahnya **urutan**:
+
+```
+1. bash luar membaca seluruh tulisan di dalam kutip dua lebih dulu,
+   lalu mengganti setiap $X dengan isi X miliknya sendiri
+   (saat itu X=dalam belum jalan, karena baru akan jalan di bash baru)
+2. X milik bash luar kosong, jadi $X diganti kosong
+3. bash baru menerima X=dalam; echo   ->  X memang diisi dalam, tapi echo sudah tidak punya $X
+```
+
+Ibarat surat yang titik-titiknya sudah diisi pengirim sebelum dikirim. Penerima tidak bisa mengisinya lagi.
+
+Pembuktiannya:
+
+```
+X=luar
+bash -c "X=dalam; echo $X"     luar
+bash -c 'X=dalam; echo $X'     dalam
+```
+
+Kesimpulan saya sendiri: kalau variabelnya terdeklarasikan sebelumnya, kutip dua mengambil isi value dari variabel di luar itu. Kutip satu mengambil isi value yang ada di dalam perintah bash baru tersebut. Kalau belum terdeklarasikan dan pakai kutip dua, hasilnya string kosong.
+
+```
+kutip dua    $X diisi bash luar dengan X milik bash luar, sebelum bash baru dibuka
+kutip satu   $X dikirim apa adanya, bash baru yang mengisinya dengan X miliknya sendiri
+```
+
+Itu juga alasan tes `bash -c 'source backup.env; echo ${#NEON_URL}'` sengaja pakai kutip satu: kalau kutip dua, yang keluar 0, bukan 145.
+
+## Pengaman -pooler: dua tes, belum dijalankan
+
+Alamat contoh, bukan alamat asli. Tebak dulu keluar `kena` atau `aman`:
+
+```
+bash -c 'X="postgresql://u@ep-contoh-pooler.neon.tech/db"; if [[ "$X" == *-pooler* ]]; then echo kena; else echo aman; fi'
+bash -c 'X="postgresql://u@ep-contoh.neon.tech/db"; if [[ "$X" == *-pooler* ]]; then echo kena; else echo aman; fi'
+```
+
+`*-pooler*` artinya ada tulisan -pooler di bagian mana saja. `*` di sini wildcard yang sama dengan di `${x##*/}`. Di sini kutip satu di luar dan kutip dua di dalam sengaja, supaya `$X` diisi oleh bash baru.
+
+## Kosakata
+
+```
+export                     bawa variabel ke program (bash) yang dijalankan dari terminal ini
+unbound variable           variabel dipakai padahal belum pernah diisi
+unset / nounset (set -u)   belum diisi / berhenti kalau ada variabel yang belum diisi
+child process              program baru yang dibuka dari terminal, misalnya bash -c
+change directory (cd)      pindah folder
+Not a directory            cd diberi nama file, bukan folder
+wildcard (*)               apa saja, nol huruf atau lebih
+lulled into a false        terbuai rasa aman palsu (lulled dari lullaby)
+  sense of security
+defer to                   menyerahkan keputusan kepada (yang lebih tahu)
+generator                  penghasil nilai satu per satu, sekali pakai
+```
+
+## Yang mau dicoba
+
+```
+pengaman -pooler di backup.sh            jalankan dua tes bash -c di atas (tebak dulu kena / aman),
+                                         pasang blok if di bawah source, bash ~/scripts/backup.sh,
+                                         echo $? harus 0
+hapus dump lama                          backup.sh cuma menyimpan beberapa file terakhir
+jadwal otomatis                          Windows Task Scheduler saat login, ide shutdown otomatis menyusul
+                                         (tentukan jam biasanya laptop dimatikan)
+pelajaran khusus sintaks terminal        variabel, ${}, kutip satu dan dua, pipe, grep, regex lawan wildcard
+Vercel rollback percobaan                malam saat tidak ada guru, lalu Manage dan promote lagi
+sslmode=verify-full                      ganti di DATABASE_URL, terpisah dan hati-hati
+cek angka Compute Neon                   sebulan sekali
+unduh PDF sertifikat CS50P               sebelum 30 Juni 2027
+catatan bukti dampak TahfidzFlow         jumlah guru, santri, sejak kapan dipakai
+```

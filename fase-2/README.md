@@ -64,39 +64,43 @@ Soal yang salah muncul lagi di dua kuis berikutnya dengan bentuk berbeda.
 
 ## Posisi terakhir
 
-Diperbarui setiap tutup sesi. Terakhir: 19 Desember 2026, sesudah Hari 6 (ditulis 20 Desember).
+Diperbarui setiap tutup sesi. Terakhir: 20 Desember 2026, sesudah Hari 7.
 
 ```
-kuis terakhir         #38, 12/16, salah nomor:
-                      1  pg_restore --list ... | grep Student (salah dua kali berturut-turut)
-                      2  ${x%/*} (hasilnya foldernya, bukan nama file)
-                      5  FROM Student tanpa kutip dua (relation "student" does not exist)
-                      16 source (membaca file lalu menjalankan isinya)
-kuis berikutnya       #39, giliran Week 4 dan Week 9
-                      kosakata: 2 dari 3 soal dari kosakata CS50P Week 4 dan Week 9,
+kuis terakhir         #39, 9/15, salah nomor:
+                      1  pg_restore --list tidak menyambung ke database (salah tiga kali berturut-turut,
+                         sudah dibuktikan dengan WiFi mati)
+                      2  ${x##*/} lawan ${x%/*} (salah dua kali, sudah dicoba di terminal)
+                      4  bash baru tidak membawa variabel terminal, makanya backup.sh pakai source
+                      10 __name__ di file yang di-import = nama filenya ("sayings")
+                      11 generator sekali pakai ([0, 1, 2] lalu [])
+                      14 lulled into a false sense of security
+kuis berikutnya       #40, giliran Week 0 dan Week 5
+                      kosakata: 2 dari 3 soal dari kosakata CS50P Week 0 dan Week 5,
                       1 dari bacaan fase 2
-wajib diulang         pg_restore --list | grep           di #39 dan #40, bentuk berbeda
-                      ${x%/*} (dan # ## %%)               di #39 dan #40
-                      kutip dua di nama tabel SQL         di #39 dan #40
-                      source                              di #39 dan #40
-                      (pytest.raises sudah selesai, benar di #38)
-pemanasan berikutnya  materi Hari 6:
-                      bash -c (c = command) dan kutip satu yang sengaja di tes source
-                      titik koma ; di bash lawan di SQL
-                      date +%Y-%m-%d: gunanya +, %Y lawan %y, %M itu menit
-                      set -eu, kenapa -u penting (NEON_URL kosong)
-                      source terpisah dua baris -> filename argument required
-                      -rwxrwxrwx di /mnt/d (chmod tidak berlaku di drive Windows)
-                      ulangan yang masih setengah di pemanasan Hari 6:
-                      kutip satu membungkus $LATIHAN_URL -> role "azka" does not exist
-                      arti --no-privileges
-                      > tanpa tujuan -> syntax error near unexpected token newline
+wajib diulang         pg_restore --list                   di #40 dan #41, bentuk berbeda
+                      ${x##*/} lawan ${x%/*}              di #40 dan #41
+                      source / bash baru dan variabel     di #40 dan #41
+                      __name__ saat di-import             di #40 dan #41
+                      generator sekali pakai              di #40 dan #41
+                      lulled into a false sense of ...    di #40 dan #41
+                      kutip dua di nama tabel SQL         sekali lagi di #40 (benar di #39)
+pemanasan berikutnya  materi Hari 7:
+                      kutip dua lawan kutip satu di bash -c (X=luar, siapa yang mengisi $X)
+                      export: gunanya, kenapa NEON_URL sengaja tidak di-export
+                      set -u: u = unset, nounset, kenapa muncul unbound variable
+                      ##*/ lawan %/* (yang mana menyisakan nama file)
+                      ulangan yang masih keliru di pemanasan Hari 6:
+                      -rwxrwxrwx di /mnt/d (chmod tidak berlaku di drive Windows, rwx = baca tulis jalankan)
+                      arti --no-privileges (keliru tiga kali: GRANT tidak disalin, bukan hak admin)
+                      titik koma ; di SQL
+                      kutip satu membungkus $LATIHAN_URL -> psql tanpa alamat -> role "azka"
 posisi roadmap        langkah 0, pengamanan TahfidzFlow:
                       backup otomatis: file rahasia selesai (source 145),
                       backup.sh versi pertama jalan (dump bertanggal otomatis, 570K)
-lanjut dari           pengaman -pooler di backup.sh (langkahnya sudah ditulis), lalu hapus dump lama,
-                      lalu Task Scheduler (fase-2/pengamanan-tahfidzflow.md, Hari 6, Yang mau dicoba)
-murojaah fase 2       19 Des terlewat (kuis duluan), yang pertama jadi Sabtu 26 Des 05.20,
-                      pilih dari daftar di fase-2/murojaah.md
+lanjut dari           dua tes bash -c pengaman -pooler (tebak dulu kena / aman, langkahnya di
+                      fase-2/pengamanan-tahfidzflow.md Hari 7), lalu pasang blok if di bawah source
+                      dan echo $? harus 0, lalu hapus dump lama, lalu Task Scheduler
+murojaah fase 2       yang pertama Sabtu 26 Des 05.20, pilih dari daftar di fase-2/murojaah.md
 murojaah CS50P        #14 selesai Minggu 20 Des, berikutnya #15, Minggu 27 Des 05.20
 ```
