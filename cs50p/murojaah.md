@@ -885,3 +885,85 @@ October/9/1701      ditolak except ValueError  masuk, lalu meledak di int()
 Dua-duanya masih bekerja untuk input yang berbeda. `except ValueError` bukan sisa yang bisa dibuang - dia satu-satunya yang menangani huruf yang menyamar di posisi angka, karena tidak ada satu pun `if` di kode saya yang memeriksa "apakah ini bisa jadi angka".
 
 Yang berubah cuma satu: `September8,1636` dulu ditangani lewat kecelakaan, sekarang lewat pemeriksaan. Satu kasus pindah dari jalur darurat ke jalur yang seharusnya.
+
+---
+
+# Murojaah 14 - Grocery List (Pset 3), 20 Desember
+
+Dua jam, check50 akhirnya hijau semua. Yang paling lama bukan logikanya, tapi **mencari cara mengambil pasangan key dan value dari dictionary** - saya tahu mau apa, tapi tidak tahu nama alatnya.
+
+## Rentetan error sebelum hijau
+
+```
+dict.get() takes no keyword arguments       get("banana", default=0)
+dict.get() takes no keyword arguments       get(key=item, default=0)
+{'banana': 0}                               hitungannya selalu nol
+'str' object has no attribute 'uppercase'   harusnya upper()
+NameError: name 'result' is not defined     EOF datang sebelum result terisi
+2 BANANA/n                                  saya menulis garis miring, bukan backslash
+```
+
+Yang nomor tiga itu tanpa error sama sekali: saya menulis `grocery[item] = 0` dulu, baru menghitung. Jadi tiap kata **di-reset ke nol** sebelum ditambah, dan hasilnya selalu 0 atau 1. Programnya jalan mulus, angkanya saja yang salah.
+
+Yang nomor enam juga lucu: saya mengetik `/n` padahal yang dimaksud `\n`, dan yang tercetak di layar memang `2 BANANA/n` apa adanya. Python tidak salah, saya yang salah arah miringnya.
+
+## Temuan terbesar: tanda `/` di dokumentasi
+
+Dua kali saya ditolak oleh error yang sama, dan jawabannya ada di satu karakter di dokumentasi:
+
+```
+get(key, default=None, /)
+```
+
+Garis miring di ujung itu menandai semua argumen sebelumnya sebagai **positional-only** - harus dikirim berurutan sebagai nilai polos, tidak boleh pakai `nama=nilai`. Jadi masalahnya bukan salah memilih nama keyword; masalahnya **tidak boleh pakai keyword sama sekali**.
+
+Yang benar: nilai pertama jadi `key`, nilai kedua jadi `default`, dipisah koma.
+
+Ini melengkapi urutan yang sudah saya pegang sejak Shirtificate (`dir` untuk namanya, `help` untuk parameternya, dokumentasi untuk celahnya). Sekarang bertambah satu lapis: **tanda bacanya di dokumentasi juga punya arti**, bukan hiasan.
+
+## Beda versi lama dan murojaah
+
+Kali ini hasilnya campur - ada yang menang, ada yang kalah.
+
+**Yang menang: nama variabel.** Dulu `items`, sekarang `grocery`. Yang lama bikin mata tersandung karena `items.items()` memakai kata yang sama untuk dua hal berbeda dalam satu baris.
+
+**Yang kalah: letak laporannya.**
+
+```
+lama    except cuma break, laporan dicetak SESUDAH loop
+baru    laporan dicetak DI DALAM except, baru break
+```
+
+Hasilnya sama, maknanya beda. `except EOFError` menjawab satu pertanyaan saja: input sudah habis, lalu apa? Jawabannya berhenti. Mencetak laporan itu babak berikutnya, bukan bagian dari menangani input yang habis. Versi lama memisahkan keduanya, versi baru menggabungkannya.
+
+Keluarga yang sama dengan keputusan di final project: `save_balance` ditaruh di cabang yang benar-benar mengubah data, bukan di tempat yang kebetulan dilewati.
+
+**Yang kalah juga, dan ini yang paling penting: baris kosong.**
+
+Saya mengubah `print()` jadi `print("\n")` tanpa sadar akibatnya. Dijalankan dengan input `tortilla` dan `sweet potato`, lalu tiap akhir baris ditampilkan sebagai `$`:
+
+```
+LAMA                 BARU                 yang diminta soal
+$                    $                    1 SWEET POTATO$
+1 SWEET POTATO$      $                    1 TORTILLA$
+1 TORTILLA$          1 SWEET POTATO$
+                     1 TORTILLA$
+```
+
+Sebabnya satu karakter:
+
+```
+print()        satu baris kosong
+print("\n")    DUA - satu dari "\n", satu lagi dari end="\n" bawaan print
+```
+
+`print` selalu menambahkan pergantian baris di ujung. Itu catatan saya sejak 17 September, dan hari ini saya menabraknya dari arah yang berbeda.
+
+**Dan check50 tetap hijau.** Dia memaafkan baris kosong di depan, jadi tidak ada yang menegur saya. Keluarannya berubah, nilainya tidak. Sama persis dengan `0/0/2000` di Murojaah 13 minggu lalu: hijau bukan berarti benar, cuma berarti belum ketahuan.
+
+Perhatikan juga: soalnya **tidak meminta baris kosong sama sekali**. Jadi versi lama saya pun sebenarnya sudah kelebihan satu.
+
+## Yang mau dicoba
+
+- Hapus `print("\n")` seluruhnya, jalankan lagi dengan `tortilla` dan `sweet potato`, lalu bandingkan keluarannya dengan yang diminta soal.
+- Jalankan check50 sekali lagi sesudah itu. Kalau tetap hijau, berarti selama ini ada tiga versi berbeda yang sama-sama lolos - dan cuma satu yang benar-benar cocok dengan soalnya.
