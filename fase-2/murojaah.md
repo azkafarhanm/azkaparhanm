@@ -29,6 +29,12 @@ restore dump ke database percobaan   berhasil Hari 5, 18 Desember (branch latiha
                                      restore_test, Student 255 sama dengan production)
 backup.sh versi pertama              berhasil Hari 6, 19 Desember (dump bertanggal otomatis
                                      tahfidzflow-2026-12-19.dump, 570K)
+pengaman -pooler di backup.sh        berhasil Hari 8, 21 Desember (alamat asli: dump 570K, $? 0;
+                                     alamat contoh pooler: berhenti, $? 1)
+daftar dump lama (tanpa hapus)       berhasil Hari 8, 21 Desember (ls -1r | tail -n +8 kosong,
+                                     tail -n +2 tampil 19 dan 18)
+backup.sh dari PowerShell            berhasil Hari 8, 21 Desember (wsl.exe -d Ubuntu-24.04 --
+                                     bash /home/azka/scripts/backup.sh, dump 570K)
 ```
 
 Satu yang tidak boleh dimurojaah sembarangan: restore **selalu** ke database percobaan di branch latihan, tidak pernah ke database production.

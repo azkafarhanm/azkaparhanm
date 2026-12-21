@@ -791,3 +791,389 @@ cek angka Compute Neon                   sebulan sekali
 unduh PDF sertifikat CS50P               sebelum 30 Juni 2027
 catatan bukti dampak TahfidzFlow         jumlah guru, santri, sejak kapan dipakai
 ```
+
+# Hari 8 - 21 Desember (Senin)
+
+Pagi kuis #40, percobaan generator di Python, lalu pemanasan materi Hari 7. Sesudah itu backup.sh saya lengkapi: pengaman -pooler, lalu baris hapus dump lama. Terakhir backup.sh saya jalankan dari PowerShell, dan langkah membuat task di Task Scheduler sudah dikirim. Hasil task-nya belum saya cek.
+
+## Kuis #40
+
+16 soal: nomor 1 sampai 7 ulangan dari kuis #39 dengan bentuk lain, 8 sampai 10 materi Hari 7, 11 sampai 14 CS50P Week 0 dan Week 5, 15 dan 16 kosakata. Hasilnya **11/16**, naik dari 9/15 kemarin.
+
+Lima ulangan kali ini benar: `pg_restore --list`, `${x%/*}`, `source`, `__name__` saat di-import, dan lulled. Yang salah:
+
+```
+4.  "Student" di SQL          Postgres mengecilkan nama tabel yang tidak dikutip dua,
+                              jadi yang dicari "student". Tulisnya FROM "Student".
+                              Kutip satu di SQL = teks biasa, bukan nama tabel
+6.  generator dan sum          6 lalu 0. sum pertama menghabiskan 0, 2, 4,
+                              sum kedua ketemu generator kosong, tanpa error (salah dua kali berturut)
+10. echo $? sesudah berhasil  0. Di terminal 0 = berhasil, angka lain = gagal,
+                              kebalikan True/1 di Python. Berhasil cuma satu macam, gagal banyak macam
+11. print tanpa return         25 lalu None. 25 cuma tampil di layar (side effect),
+                              square tidak menyerahkan apa-apa, jadi number = None
+12. sep dan end                halo,-parhan!  sep="-" mengganti spasi antar argumen,
+                              end="" menghapus enter di akhir
+```
+
+Nomor 11 itu ibarat santri yang membaca hafalan keras-keras, tapi buku mutaba'ahnya tidak diserahkan. Ustadz dengar, tapi catatannya kosong.
+
+## Percobaan generator
+
+Karena generator salah dua kuis berturut-turut, saya buktikan di `python3`:
+
+```
+g = (n * 2 for n in range(3))
+print(sum(g))      6
+print(sum(g))      0
+```
+
+Saya sempat bingung, n itu isinya apa, yang 3 itu bukan? Terus saya kira range(3) artinya berputar 3 kali. Ternyata berputar 3 kali itu benar, tapi n bukan 3. n itu angka giliran yang sedang jalan:
+
+```
+range(3)       0, 1, 2   (mulai 0, angka 3-nya sendiri tidak ikut)
+putaran 1      n = 0   ->  0 * 2 = 0
+putaran 2      n = 1   ->  1 * 2 = 2
+putaran 3      n = 2   ->  2 * 2 = 4
+sum            0 + 2 + 4 = 6
+```
+
+Yang saya pahami selama ini cuma generator pakai `yield`. Ternyata bentuk dalam kurung biasa ini juga generator, namanya generator expression, versi pendek dari:
+
+```
+def kali_dua():
+    for n in range(3):
+        yield n * 2
+
+g = kali_dua()
+```
+
+Cara bacanya dari kanan: untuk setiap n di range(3), serahkan n * 2. Lalu saya coba ganti jadi kurung siku:
+
+```
+g = [n * 2 for n in range(3)]
+print(sum(g))      6
+print(sum(g))      6
+```
+
+Oke, betul. Kalau kurung siku, masih bisa terulang, itu list, bukan generator. Generator pakai kurung biasa.
+
+```
+[ ... for ... ]    list comprehension     isinya [0, 2, 4] disimpan semua, bisa dipakai berkali-kali
+( ... for ... )    generator expression   angkanya dibuat satu per satu saat diminta, habis sekali pakai
+```
+
+Generator itu seperti antrean setoran: begitu tiga santri sudah maju, antreannya habis. Dipanggil lagi, tidak ada yang maju, jumlahnya 0, bukan error. Gunanya generator justru hemat memori: list menyimpan semua angka sekaligus, generator cuma membuat satu angka saat diminta. Untuk range(3) tidak terasa, tapi untuk jutaan baris data bedanya besar.
+
+## Pemanasan materi Hari 7
+
+```
+1. kutip dua lawan kutip satu di bash -c     setengah
+2. export, kenapa NEON_URL tidak di-export    benar
+3. set -u dan unbound variable                setengah
+4. --no-privileges                            BENAR, pertama kali sesudah tiga kali keliru
+5. -rwxrwxrwx di /mnt/d dan ; di SQL          /mnt/d benar, titik koma setengah
+```
+
+**Nomor 1.** Saya jawab "yang mengisi masing-masing adalah kutip 1 dan kutip 2". Yang benar: kutip cuma menentukan **siapa** yang mengisi `$X`. Kutip dua: bash luar yang mengisi, dengan X miliknya sendiri, sebelum bash baru dibuka. Kutip satu: bash baru yang mengisi.
+
+**Nomor 3.** u = unset, itu benar. Tapi saya jawab unbound muncul "ketika value-nya kosong". Ternyata bukan. Unbound artinya variabelnya **belum pernah diisi sama sekali**. Variabel yang diisi kosong masih dianggap ada. Langsung saya buktikan:
+
+```
+bash -c 'set -u; X=""; echo "[$X]"'    []
+bash -c 'set -u; echo "[$Y]"'           bash: line 1: Y: unbound variable
+```
+
+Kurung siku `[ ]` di dalam echo itu cuma supaya kelihatan isinya kosong.
+
+**Nomor 5.** Untuk `/mnt/d` intinya benar: folder itu milik Windows, WSL tidak memakai aturan izin Linux di sana, jadi chmod tidak berpengaruh. Untuk titik koma, saya menjawab arti di bash lagi (selesai perintah 1, lanjut perintah berikutnya). Di SQL artinya **query sudah selesai**. Kalau mengetik langsung di dalam psql tanpa titik koma, Enter tidak menjalankan apa-apa, psql menunggu sampai ada titik koma.
+
+## Pengaman -pooler
+
+Sebelum menebak, saya minta dijelaskan dulu: itu alamat apa, if itu apa, yang dibandingkan apa.
+
+Neon memberi dua macam alamat untuk database yang sama:
+
+```
+pooled (ada -pooler di host)   lewat "loket antrean" yang membagi sambungan ke banyak pengguna
+                               cocok untuk aplikasi web seperti TahfidzFlow di Vercel
+direct (tanpa -pooler)          sambungan langsung ke database
+                               ini yang dibutuhkan pg_dump, karena butuh satu sambungan utuh
+                               dari awal sampai akhir
+```
+
+Kalau suatu hari NEON_URL di backup.env tidak sengaja terisi alamat pooled, pg_dump bisa gagal atau hasilnya tidak beres. Pengaman ini mencegahnya.
+
+```
+if       kalau
+[[ ]]    tempat syarat yang diperiksa
+"$X" == *-pooler*    bandingkan isi X dengan pola: apa saja, ada -pooler, apa saja
+then     jalan kalau cocok
+else     jalan kalau tidak cocok
+fi       if dibalik, tanda blok if selesai
+```
+
+Mirip `if "-pooler" in x:` di Python. Tebakan saya: yang pertama kena, yang kedua aman. Hasilnya:
+
+```
+bash -c 'X="postgresql://u@ep-contoh-pooler.neon.tech/db"; if [[ "$X" == *-pooler* ]]; then echo kena; else echo aman; fi'
+kena
+bash -c 'X="postgresql://u@ep-contoh.neon.tech/db"; if [[ "$X" == *-pooler* ]]; then echo kena; else echo aman; fi'
+aman
+```
+
+Empat tebakan (dua -pooler, dua set -u) benar semua. Lalu saya tanya: kalau mau ada perbandingan di terminal harus pakai kurung siku dua ya? Ternyata ada tiga macam:
+
+```
+[[ ]]    untuk teks, bisa pakai pola *, paling aman di bash (ini yang dipakai di backup.sh)
+[ ]      versi lama, masih sering ada di skrip orang, tidak mengerti pola *,
+         gampang error kalau variabelnya kosong
+(( ))    khusus angka, misalnya if (( jumlah > 3 )); then
+```
+
+Spasi di dalam kurungnya wajib. `[["$X" == *-pooler*]]` tanpa spasi akan error.
+
+### Memasang di backup.sh
+
+Pertama saya tulis blok if-nya satu baris tanpa titik koma, dan itu salah. Kalau ditulis satu baris, tiap perintah wajib dipisah titik koma. Tanpa titik koma, bash menganggap `exit 1 fi` cuma lanjutan teks yang dicetak echo, lalu mengeluh `fi`-nya tidak ada. Yang benar empat baris, tepat di bawah `source`:
+
+```
+if [[ "$NEON_URL" == *-pooler* ]]; then
+    echo "NEON_URL lewat pooler, backup dibatalkan"
+    exit 1
+fi
+```
+
+Harus di bawah `source`, karena NEON_URL baru terisi sesudah `source`. Kalau di atasnya, `set -u` langsung berhenti dengan unbound variable. `exit 1` = keluar dengan tanda gagal, jadi pg_dump tidak sempat jalan.
+
+Saya tanya, di sini nggak perlu indentasi kan? Betul, di bash indentasi tidak wajib, beda dengan Python. Yang menentukan blok adalah `then` dan `fi`. Tapi tetap dibiasakan pakai indentasi supaya kelihatan baris mana yang di dalam if.
+
+### Perintah panjang jadi beberapa baris di terminal
+
+Saya juga tanya, kalau di terminal mau dibuat multiline supaya rapi tapi tetap dianggap satu perintah, gimana? Ada dua cara:
+
+```
+\ di akhir baris        "belum selesai, lanjut ke baris bawah"
+                        harus karakter paling akhir, spasi sesudahnya memutus sambungan
+kutip dibiarkan terbuka  Enter tidak menjalankan apa-apa, terminal menampilkan > dan menunggu
+                        di dalam kutip, ganti baris berfungsi sama seperti titik koma
+```
+
+Di dalam file skrip tidak butuh dua-duanya, cukup Enter, karena bash membaca file baris per baris dan tahu if belum selesai sampai ketemu `fi`.
+
+### Hasil
+
+```
+bash ~/scripts/backup.sh                                      570K tahfidzflow-2026-12-21.dump
+echo $?                                                       0
+tes alamat contoh pooler (bash -c dengan blok if yang sama)   NEON_URL lewat pooler, backup dibatalkan
+                                                              tanpa "lanjut ke pg_dump"
+echo $?                                                       1
+```
+
+Terbukti di dua arah. Angka 1 itu nanti penting untuk Task Scheduler: dari situ kelihatan backup gagal walaupun tidak ada yang menonton terminalnya.
+
+## Hapus dump lama
+
+Supaya drive D tidak penuh begitu backup jalan tiap hari, backup.sh cuma menyimpan **7 dump terbaru** (kira-kira seminggu).
+
+Satu hal penting: `rm` di terminal tidak lewat Recycle Bin, termasuk di `/mnt/d`. File yang terhapus langsung hilang. Makanya saya latihan dulu melihat daftarnya, tanpa menghapus:
+
+```
+ls -1r backup-tahfidzflow/*.dump                 21, 19, 18 (terbaru di atas)
+ls -1r backup-tahfidzflow/*.dump | tail -n +8    (kosong)
+ls -1r backup-tahfidzflow/*.dump | tail -n +2    19 dan 18
+```
+
+Saya minta singkatan Inggrisnya supaya paham:
+
+```
+ls         list, daftar isi folder
+-1         one, satu file per baris (angka satu, bukan huruf l)
+-r         reverse, urutan dibalik
+tail       ekor, bagian belakang daftar (pasangannya head, kepala)
+-n         number of lines, jumlah baris
+|          pipe, hasil kiri dioper ke kanan
+```
+
+Nama file pakai tanggal, jadi urutan nama = urutan tanggal. Dibalik, yang terbaru di paling atas. Kalau ada 10 dump tanggal 12 sampai 21:
+
+```
+tail -n 8      8 baris terakhir, baris 3 sampai 10
+tail -n +8     mulai baris ke-8 sampai habis, baris 8, 9, 10 = tanggal 14, 13, 12
+               = semua kecuali 7 teratas, itu yang nanti dihapus
+```
+
+Sekarang baru ada 3, jadi `+8` kosong.
+
+### Baris hapusnya
+
+Ditaruh paling bawah backup.sh, sesudah `ls -lh "$FILE"`:
+
+```
+ls -1r "$FOLDER"/tahfidzflow-*.dump | tail -n +8 | xargs -r rm -v --
+```
+
+```
+"$FOLDER"/...    path lengkap /mnt/d/backup-tahfidzflow
+                 tadi path pendek jalan karena saya sedang di /mnt/d,
+                 Task Scheduler tidak mulai dari /mnt/d
+* di luar kutip   kalau di dalam kutip, bash mencari file yang namanya benar-benar ada bintangnya
+xargs            extended arguments, daftar dari pipe dijadikan bahan untuk perintah berikutnya
+xargs -r         --no-run-if-empty, kalau daftarnya kosong rm tidak dijalankan sama sekali
+rm -v            verbose, sebutkan setiap file yang dihapus
+--               tanda opsi sudah selesai, sesudahnya semua nama file
+```
+
+Tanpa `-r`, waktu daftarnya kosong, `rm` tetap jalan tanpa nama file dan error `rm: missing operand`. Karena ada `set -e`, skrip berhenti dengan tanda gagal padahal backup-nya berhasil.
+
+Saya sempat mengira `-r` di xargs itu reverse. Bukan. Huruf opsi itu milik masing-masing perintah, bukan aturan umum bash:
+
+```
+ls -r       reverse, urutan dibalik
+xargs -r    no run if empty
+rm -r       recursive, hapus folder beserta seluruh isinya (berbahaya, tidak dipakai)
+```
+
+Kalau ragu arti sebuah huruf: `man xargs` (keluar dengan `q`) atau `xargs --help`.
+
+Dipasang sesudah pg_dump, jadi dengan `set -e` dump lama baru dihapus kalau dump baru sudah berhasil. Ibarat santri yang baru boleh menghapus papan tulis setelah hafalannya disetor.
+
+Saya juga tanya, echo harus pakai kutip nggak sih? Tidak harus untuk kata biasa, echo mencetak semua argumen dipisah satu spasi. Kutip baru wajib kalau ada karakter yang punya arti khusus bagi bash:
+
+```
+spasi berlebih    echo halo     dunia      ->  halo dunia (spasinya disatukan)
+bintang           echo *.dump              ->  diganti daftar file yang cocok
+variabel          echo "$FILE"             ->  aman walau isinya ada spasi
+; dan #           echo a; b                ->  dua perintah, # = awal komentar
+```
+
+Kebiasaan yang aman: kalau ragu, pakai kutip.
+
+### Hasil
+
+```
+bash ~/scripts/backup.sh                         570K tahfidzflow-2026-12-21.dump
+echo $?                                          0
+ls -1r backup-tahfidzflow/tahfidzflow-*.dump     21, 19, 18 (tetap 3)
+```
+
+Tidak ada yang terhapus, karena syaratnya dari urutan 8 ke bawah, jadi 7 terbaru masih dipertahankan, dan karena baru ada 3 file, tiga-tiganya masih muncul. Baris hapusnya tetap jalan, tapi daftarnya kosong, jadi `xargs -r` tidak menjalankan `rm`, dan `echo $?` tetap 0.
+
+Kecil saja: tadi `ls -lh` menampilkan jam (07:46), sekarang menampilkan tahun (2026). `ls` menampilkan tahun kalau waktu file sedikit lebih maju dari jam laptop. Di drive Windows, WSL kadang mencatat waktunya selisih beberapa detik. Isi dump tidak terpengaruh.
+
+Sekarang backup.sh sudah lengkap:
+
+```
+#!/bin/bash
+set -eu
+source ~/.config/tahfidzflow/backup.env      isi NEON_URL dari file rahasia
+if [[ ... *-pooler* ]] ... exit 1 ... fi      pengaman alamat pooler
+FOLDER, TANGGAL, FILE                         nama dump bertanggal
+pg_dump -Fc ...                               dump
+ls -lh "$FILE"                                bukti ukuran
+ls -1r ... | tail -n +8 | xargs -r rm -v --   simpan 7 terbaru
+```
+
+## Task Scheduler
+
+Task Scheduler itu program Windows, bukan Linux, jadi dia harus lewat `wsl.exe`. Sebelum membuat task, dipastikan dulu Windows bisa menjalankan skripnya.
+
+```
+wsl.exe -l -v
+  NAME            STATE           VERSION
+* Ubuntu-24.04    Running         2
+```
+
+`-l` = list, `-v` = verbose, tanda `*` = distro default. Saya menjalankannya dari terminal Ubuntu, dan tetap jalan, karena dari WSL Linux boleh memanggil program Windows seperti `wsl.exe`. Tapi langkah berikutnya dikerjakan di **PowerShell**, karena dari situlah nanti Task Scheduler menjalankannya.
+
+```
+wsl.exe -d Ubuntu-24.04 -- bash /home/azka/scripts/backup.sh
+-rwxrwxrwx 1 azka azka 570K Dec 21 10:57 /mnt/d/backup-tahfidzflow/tahfidzflow-2026-12-21.dump
+```
+
+```
+-d Ubuntu-24.04    distribution, distro mana yang dipakai
+--                 sesudah ini, semuanya perintah untuk Linux
+/home/azka/...     path lengkap, karena ~ itu singkatan khas bash
+$LASTEXITCODE      angka keluar perintah terakhir, versi PowerShell dari echo $?
+                   ($? di PowerShell cuma True/False, bukan angka)
+```
+
+Windows sudah bisa menjalankan backup.sh, buktinya dump 570K jam 10.57. Tapi `$LASTEXITCODE` saya ketik di baris yang sama, jadi PowerShell mengira itu bahan tambahan untuk backup.sh, dan angkanya tidak tampil. Harusnya diketik di baris sendiri.
+
+### Pemicunya berubah
+
+Rencana awal pemicunya "saat login", karena dulu laptop dimatikan tiap malam. Sekarang laptop saya pakai sleep lagi (WiFi aman sejauh ini), dan bangun dari sleep **tidak dihitung login**. Laptop yang kelihatan mati sendiri sesudah sleep lama itu kemungkinan besar masuk hibernate: Windows memindahkan laptop dari sleep ke hibernate sesudah beberapa jam, pekerjaan disimpan ke disk lalu laptop benar-benar mati.
+
+```
+sleep        pekerjaan di RAM, masih butuh listrik
+hibernate    pekerjaan disimpan ke disk, laptop mati, aplikasi muncul lagi saat dinyalakan
+```
+
+Rencana baru:
+
+```
+pemicu          Daily 06:30
+kalau terlewat  Settings: Run task as soon as possible after a scheduled start is missed
+                (laptop sedang sleep/mati di jam itu -> backup jalan begitu laptop menyala)
+tidak dipakai   On workstation unlock, bisa jalan berkali-kali sehari dan tiap kali
+                membangunkan Neon dari scale to zero
+```
+
+Kenapa 06.30: jam 5 belum pasti laptop nyala, jam 6 pasti. Setengah jam sesudahnya memberi waktu WiFi tersambung dulu (kalau WiFi belum tersambung, pg_dump gagal). Guru mulai memasukkan nilai sekitar jam 7, jadi dump jam 06.30 isinya data lengkap kemarin. Kalau jalan dua kali sehari pun aman, file kedua cuma menimpa dump hari itu karena namanya pakai tanggal.
+
+Langkah Create Task (bukan Create Basic Task, karena tab Conditions dan Settings-nya tidak lengkap):
+
+```
+General      Name: Backup TahfidzFlow, biarkan "Run only when user is logged on"
+Triggers     On a schedule, Daily, 06:30:00, every 1 days
+Actions      Start a program: wsl.exe
+             Add arguments: -d Ubuntu-24.04 -- bash /home/azka/scripts/backup.sh
+Conditions   HAPUS centang "Start the task only if the computer is on AC power"
+             centang "Start only if the following network connection is available: Any connection"
+Settings     centang "Run task as soon as possible after a scheduled start is missed"
+```
+
+Centang AC power aktif dengan sendirinya. Kalau tidak dihapus, task diam-diam tidak jalan setiap kali laptop pakai baterai, dan Task Scheduler tidak memberi tahu apa-apa.
+
+Tesnya: klik kanan task, **Run**, tunggu, F5. Kolom Last Run Result harus "The operation completed successfully. (0x0)", angka 0 yang sama dengan `$LASTEXITCODE`. Ini belum saya laporkan hasilnya.
+
+## Kosakata
+
+```
+pooled connection         sambungan lewat pooler (loket antrean bersama)
+direct connection         sambungan langsung ke database
+pattern                   pola, misalnya *-pooler*
+exit code / exit status   angka keluar perintah, 0 = berhasil
+generator expression      ( ... for ... ), generator versi pendek
+list comprehension        [ ... for ... ], list versi pendek
+side effect               efek samping, misalnya print menampilkan ke layar
+reverse                   dibalik (ls -r)
+recursive                 sampai ke dalam-dalamnya (rm -r)
+verbose                   banyak omong, sebutkan semuanya (-v)
+extended arguments        xargs, daftar dijadikan bahan perintah
+operand                   bahan yang dikerjakan perintah (rm: missing operand)
+no run if empty           jangan jalan kalau kosong (xargs -r)
+distribution (distro)     versi Linux yang dipasang, di sini Ubuntu-24.04
+hibernate                 tidur dalam, isi disimpan ke disk lalu mati
+scheduled start missed    jadwal mulai yang terlewat
+AC power                  listrik dari charger (bukan baterai)
+```
+
+## Yang mau dicoba
+
+```
+cek task Backup TahfidzFlow              $LASTEXITCODE di baris sendiri (harus 0), task dibuat
+                                         sesuai langkah di atas, klik kanan Run, F5,
+                                         Last Run Result harus 0x0, cek jam dump baru
+cek backup jalan sendiri                 besok pagi sesudah 06.30: ada dump bertanggal hari itu
+log backup ke file                       supaya kalau gagal saat tidak ada yang menonton,
+                                         pesannya tersimpan (2>&1)
+pelajaran khusus sintaks terminal        variabel, ${}, kutip satu dan dua, pipe, grep, regex lawan wildcard
+Vercel rollback percobaan                malam saat tidak ada guru, lalu Manage dan promote lagi
+sslmode=verify-full                      ganti di DATABASE_URL, terpisah dan hati-hati
+cek angka Compute Neon                   sebulan sekali
+unduh PDF sertifikat CS50P               sebelum 30 Juni 2027
+catatan bukti dampak TahfidzFlow         jumlah guru, santri, sejak kapan dipakai
+```
