@@ -4,6 +4,43 @@ TahfidzFlow sedang dipakai guru beneran. Sebelum belajar mengutak-atiknya di fas
 
 Awal ceritanya (server dan Neon, restore di branch, log Vercel, rollback, pg_dump pertama yang gagal) ada di [`cs50p/setelah-sertifikat.md`](../cs50p/setelah-sertifikat.md) Hari 2 sampai 4. Catatan di sini mulai Hari 5, dari pg_dump ulang.
 
+# Ringkasan: urutan backup dari nol
+
+Satu halaman untuk dicocokkan sesudah murojaah. Waktu murojaah, tulis dulu urutan yang saya ingat, tandai yang lupa, baru buka halaman ini dan `cat ~/scripts/backup.sh`. Penjelasan lengkap tiap langkah ada di Hari 5 sampai 9 di bawah.
+
+```
+1. file rahasia       ~/.config/tahfidzflow/backup.env, isinya satu baris NEON_URL='postgresql://...'
+                      (alamat direct, tanpa -pooler), chmod 600, cek: -rw------- 157 byte
+                      di folder rumah Linux, bukan di /mnt/d (di sana chmod tidak berlaku)
+2. skrip              ~/scripts/backup.sh, urutan isinya:
+                        #!/bin/bash
+                        set -eu
+                        LOG=... ; exec >> "$LOG" 2>&1 ; echo mulai     (log, Hari 9)
+                        source backup.env
+                        blok if -pooler -> exit 1                        (Hari 8)
+                        FOLDER, TANGGAL, FILE
+                        pg_dump -Fc -d "$NEON_URL" -f "$FILE"
+                        ls -lh "$FILE"
+                        ls -1r ... | tail -n +8 | xargs -r rm -v --      (simpan 7 terbaru, Hari 8)
+                        echo selesai
+3. tes manual         bash ~/scripts/backup.sh, lalu echo $? harus 0, cat backup.log ada mulai dan selesai
+4. dari Windows       PowerShell: wsl.exe -d Ubuntu-24.04 -- bash /home/azka/scripts/backup.sh
+                      $LASTEXITCODE di baris sendiri harus 0
+5. jadwal             Task Scheduler, Create Task "Backup TahfidzFlow": Daily 06:30, Actions wsl.exe
+                      + arguments di atas, hapus centang AC power, network Any connection,
+                      run task as soon as possible after a scheduled start is missed
+                      tes: klik kanan Run, F5, Last Run Result 0x0
+6. cek tiap pagi      ls -lh /mnt/d/backup-tahfidzflow/ ada dump tanggal hari ini
+                      grep <tanggal hari ini> backup.log ada mulai dan selesai
+                      mulai tanpa selesai = gagal, error-nya ada di baris bawahnya
+7. bukti bisa pulih   pg_restore --list file.dump (tanpa database, cuma membaca isi)
+                      restore SELALU ke database percobaan di branch latihan Neon, tidak pernah
+                      ke production: pg_restore -v --no-owner --no-privileges -d "$LATIHAN_URL" file.dump
+                      lalu SELECT count(*) FROM "Student"; harus sama dengan production
+```
+
+Dump dan backup.log tetap di laptop, tidak pernah diunggah ke GitHub.
+
 # Hari 5 - 18 Desember
 
 Hari paling panjang sejauh ini, sekitar 4 jam. Pagi kuis #37 dan pemanasan, lalu pg_dump ulang yang akhirnya **berhasil**. Siangnya backup itu saya buktikan bisa dipulihkan ke database percobaan. Sore mulai langkah backup otomatis: alamat database disimpan di file rahasia. Tes terakhir untuk membuktikan file itu dilanjut besok.
@@ -1176,4 +1213,283 @@ sslmode=verify-full                      ganti di DATABASE_URL, terpisah dan hat
 cek angka Compute Neon                   sebulan sekali
 unduh PDF sertifikat CS50P               sebelum 30 Juni 2027
 catatan bukti dampak TahfidzFlow         jumlah guru, santri, sejak kapan dipakai
+```
+
+# Hari 9 - 22 Desember (Selasa)
+
+Hari yang panjang, sekitar 3 jam, dicicil dari subuh sampai malam. Pagi kuis #41, percobaan, dan pemanasan materi Hari 8. Lalu task Task Scheduler yang ternyata kemarin belum saya buat, sekarang dibuat dan terbukti jalan. Siang sampai malam backup.sh saya tambah log ke file, dites dua arah (berhasil dan WiFi mati), terakhir latihan grep untuk membaca log-nya. Dengan ini backup otomatis sudah lengkap, tinggal bukti jalan sendiri besok pagi.
+
+## Kuis #41
+
+17 soal: nomor 1 sampai 11 ulangan dari kuis #40 dan #39, 12 sampai 14 CS50P Week 1 dan Week 6 plus satu dari Hari 8, 15 sampai 17 kosakata. Hasilnya **11/17**.
+
+Tujuh ulangan sekarang benar, termasuk generator yang kemarin salah dua kali berturut: generator dengan max lalu list, sep untuk baris CSV, end untuk baris file, `pg_restore --list`, `${x##*/}`, `__name__` saat dijalankan langsung, dan lulled. Yang salah:
+
+```
+1.  FROM "Student"        sudah tiga kali salah. Tanpa kutip dua, Postgres mengecilkan
+                          jadi student. Kutip satu di dalam SQL = teks, bukan nama tabel
+3.  echo $? sesudah ls    2, bukan 0. ls gagal, jadi angkanya bukan 0. 0 cuma untuk berhasil
+    gagal
+4.  is_even pakai print   True lalu ganjil. is_even cuma print, tidak return,
+                          jadi if menerima None, dan None dianggap false
+9.  source lalu bash -c   0. source cuma mengisi bash yang sedang dipakai. bash -c membuka
+                          bash baru yang bersih, NEON_URL tidak di-export
+14. bintang di kutip      di dalam kutip, * cuma huruf biasa. Tulisnya "$FOLDER"/*.dump
+15. operand               bahan yang dikerjakan perintah, untuk rm bahannya nama file
+```
+
+Sebelum selesai, saya sempat tanya arti `max` di soal 2: max mengembalikan nilai paling besar, jadi dia harus melihat semua isi generator sampai habis. Makanya list sesudahnya kosong.
+
+## Percobaan untuk nomor 1, 3, 9, 14
+
+Empat salah itu saya buktikan langsung di terminal. Dua baris psql cuma membaca (SELECT), data guru tidak berubah.
+
+```
+ls /mnt/d/folder-tidak-ada; echo $?                    2
+ls -1 "/mnt/d/backup-tahfidzflow/*.dump"               cannot access '.../*.dump'
+ls -1 /mnt/d/backup-tahfidzflow/*.dump                 3 dump (18, 19, 21)
+source ~/.config/tahfidzflow/backup.env
+echo ${#NEON_URL}                                      145
+bash -c 'echo ${#NEON_URL}'                            0
+psql "$NEON_URL" -c 'SELECT count(*) FROM Student;'    relation "student" does not exist
+psql "$NEON_URL" -c 'SELECT count(*) FROM "Student";'  255
+```
+
+Pesan error baris Student itu bukti paling jelas untuk nomor 1: yang dicari `"student"` huruf kecil, padahal tabelnya `Student`. Angka 255 sama dengan jumlah santri waktu latihan restore.
+
+## Pemanasan materi Hari 8
+
+```
+1. kenapa pg_dump butuh alamat direct        belum tepat
+2. blok if di bawah source, exit 1           setengah, exit 1 terbalik
+3. tail -n +8 dan xargs -r                   setengah
+4. centang AC power di Task Scheduler        lupa
+5. titik koma ; di SQL                       BENAR, pertama kali sesudah dua kali setengah
+```
+
+**Nomor 1.** Saya jawab "supaya datanya tidak bertabrakan". Bukan itu. Alamat -pooler lewat "loket antrean" yang membagi sambungan ke banyak pengguna, cocok untuk aplikasi web. pg_dump butuh satu sambungan utuh dari awal sampai akhir, jadi harus lewat alamat direct.
+
+**Nomor 2.** Bagian source benar: NEON_URL baru terisi sesudah source. Yang kurang: kalau if ditaruh di atasnya, `set -u` langsung berhenti dengan unbound variable. Lalu exit 1 saya kira "menandakan bahwasanya dia berhasil". Terbalik. `exit 1` = keluar dengan tanda **gagal**, pg_dump tidak sempat jalan, dan Task Scheduler membaca angka 1 itu sebagai backup gagal. Ini kesalahan yang sama dengan nomor 3 di kuis.
+
+**Nomor 3.** Kurang dua hal. `ls -1r` membuat dump terbaru di paling atas, lalu `tail -n +8` artinya mulai baris ke-8 sampai habis, jadi baris 1 sampai 7 (tujuh terbaru) aman. Lalu saya kira tanpa `-r`, xargs "nggak ngasih tahu apa-apa". Ternyata dia tidak diam: rm tetap dijalankan tanpa nama file, error `missing operand`, lalu karena `set -e` skrip berhenti dengan tanda gagal padahal dump-nya sudah jadi.
+
+**Nomor 4.** Centang "Start the task only if the computer is on AC power" aktif dengan sendirinya. Kalau tidak dihapus, setiap kali laptop pakai baterai task diam-diam tidak jalan, dan Task Scheduler tidak memberi tahu apa-apa.
+
+Nomor 2 dan 3 saya buktikan, semuanya aman, tidak ada file yang dihapus:
+
+```
+seq 21 -1 12 | tail -n +8           14 13 12
+printf '' | xargs rm -v --; echo $?      rm: missing operand, 123
+printf '' | xargs -r rm -v --; echo $?   0
+bash -c 'exit 1'; echo $?           1
+```
+
+Saya tanya dulu `seq` dan `printf ''` itu apa:
+
+```
+seq 21 -1 12    sequence, deret: mulai 21, turun 1 tiap baris, berhenti di 12 (10 angka)
+                anggap saja tanggal 10 dump yang sudah diurutkan ls -1r, tanpa menyentuh file asli
+|               hasil kiri tidak tampil di layar, diserahkan ke perintah kanan sebagai bahan
+printf ''       cetak tulisan kosong, jadi yang diserahkan ke xargs tidak ada isinya
+                sama dengan keadaan sekarang: dump saya baru 3, tail -n +8 keluar kosong
+```
+
+Hasilnya `14 13 12`: tiga dump paling lama, tujuh terbaru (21 sampai 15) aman. Angka 123 itu kode milik xargs sendiri, artinya "perintah yang saya jalankan gagal". Bukan 1, tapi yang penting bukan 0, dan itu cukup untuk menghentikan skrip lewat `set -e`. Makanya `-r` wajib.
+
+## Task Scheduler: dibuat dan terbukti
+
+Pagi ini saya kira task-nya sudah ada. Ternyata kemarin saya baru sampai diskusi soal jam 06.30, belum sempat menjalankan langkah-langkahnya. Jadi dibuat sekarang, persis langkah Create Task di Hari 8 (Daily 06:30, wsl.exe dengan arguments, AC power dihapus, network Any connection, run after missed).
+
+Lalu klik kanan task, Run, F5:
+
+```
+Name              Backup TahfidzFlow
+Created           22 Des 07:00:21
+Last Run Time     22 Des 07:04:03
+Last Run Result   The operation completed successfully. (0x0)
+Next Run Time     23 Des 06:30
+ls -lh            tahfidzflow-2026-12-22.dump 570K jam 07:04
+```
+
+Jam dump 07:04 sama persis dengan waktu saya menekan Run, jadi yang membuat dump itu memang Task Scheduler. 0x0 itu angka 0 yang sama dengan `$LASTEXITCODE` dan `echo $?`, jadi cek `$LASTEXITCODE` di baris sendiri saya anggap sudah tercakup.
+
+Saya sempat mengetik `$LASTEXITCODE` di terminal Ubuntu, hasilnya kosong. Itu milik PowerShell. Di bash namanya `echo $?`.
+
+## Log backup ke file
+
+Kenapa perlu: waktu Task Scheduler yang menjalankan, tidak ada yang melihat terminalnya. Last Run Result cuma memberi angka. Kalau suatu pagi gagal, pesan error dari pg_dump hilang begitu saja. Log menyimpan pesan itu ke file supaya bisa dibaca belakangan.
+
+### Latihan > lawan >> dan 2>&1
+
+Di folder rumah (`cd ~`), tebak dulu baru jalankan:
+
+```
+echo halo > coba.log
+echo dunia > coba.log
+cat coba.log                          dunia (halo hilang, ditimpa)
+echo dunia >> coba.log
+cat coba.log                          dunia
+                                      dunia (ditambah di bawah)
+ls /folder-tidak-ada > coba.log       error tetap muncul di layar
+cat coba.log                          kosong
+ls /folder-tidak-ada > coba.log 2>&1  layar bersih
+cat coba.log                          pesan error-nya ada di file
+rm coba.log
+```
+
+Setiap perintah punya dua jalur keluaran, saya bayangkan seperti dua selang:
+
+```
+jalur 1 (stdout)    hasil biasa, misalnya isi ls atau echo
+jalur 2 (stderr)    pesan error
+>                   timpa, cuma memindahkan jalur 1
+>>                  tambah di bawah, juga cuma jalur 1
+2>&1                jalur 2 ikut ke tempat jalur 1 pergi
+```
+
+Kata saya sendiri: kalau ditambah `2>&1`, errornya disimpan di dalam file coba.log, jadi di layarnya bersih. Kalau itu nggak ada, berarti errornya tetap tampil di layar. Keempat tebakan cocok.
+
+### Memasang di backup.sh
+
+Empat baris baru, baris lain tidak disentuh. Tiga di bawah `set -eu`, sebelum `source`:
+
+```
+LOG=/mnt/d/backup-tahfidzflow/backup.log
+exec >> "$LOG" 2>&1
+echo "=== $(date '+%Y-%m-%d %H:%M:%S') mulai"
+```
+
+Satu di baris paling bawah, sesudah baris `xargs -r rm`:
+
+```
+echo "=== $(date '+%Y-%m-%d %H:%M:%S') selesai"
+```
+
+Saya tanya, exec itu artinya apa, dan selang 1 dan selang 2 yang mana di baris ini?
+
+```
+exec + cuma pengalihan   mengubah keluaran skrip itu sendiri, berlaku untuk SEMUA baris
+                         di bawahnya, bukan cuma satu perintah
+>> "$LOG"                selang 1 (hasil biasa) ditambahkan ke backup.log
+2>&1                     selang 2 (error) ikut ke backup.log juga
+```
+
+Yang masuk selang 1: echo mulai dan selesai, `ls -lh`, `rm -v`. Yang masuk selang 2: error pg_dump, unbound variable, missing operand.
+
+Kenapa begini:
+
+```
+>> bukan >          supaya catatan kemarin tidak tertimpa
+di atas source      kalau backup.env bermasalah, error-nya ikut tercatat
+mulai dan selesai   selesai cuma tercetak kalau semua baris di atasnya berhasil (set -e)
+baris hapus aman    dia cuma mencari tahfidzflow-*.dump, backup.log tidak ikut terhapus
+```
+
+Ibaratnya buku mutaba'ah: tiap pagi ditulis "mulai", dan "selesai" cuma ditulis kalau setorannya tuntas. Kalau ada "mulai" tanpa "selesai", di bawahnya ada catatan kenapa.
+
+Akibatnya: kalau dijalankan manual, layarnya sekarang kosong. Semua tulisan masuk ke log.
+
+### Dua kesalahan, saya perbaiki sendiri
+
+```
+1. exec tanpa >>        line 7: /mnt/d/backup-tahfidzflow/backup.log: No such file or directory
+                        tanpa tanda panah dua, exec mengira backup.log itu program yang mau
+                        dijalankan. Saya lihat line 7, ternyata tanda panah 2-nya kurang
+2. echo terakhir        saya salah tulis "mulai", harusnya "selesai"
+```
+
+### Hasil dua arah
+
+Berhasil:
+
+```
+bash ~/scripts/backup.sh     (layar kosong)
+echo $?                      0
+cat backup.log               === 2026-12-22 13:52:29 mulai
+                             -rwxrwxrwx ... 570K ... tahfidzflow-2026-12-22.dump
+                             === 2026-12-22 13:52:36 selesai
+```
+
+Gagal, WiFi saya matikan:
+
+```
+bash ~/scripts/backup.sh     (layar kosong)
+echo $?                      1
+isi log baru                 === 2026-12-22 18:52:49 mulai
+                             pg_dump: error: could not translate host name "ep-....neon.tech"
+                             to address: Temporary failure in name resolution
+                             (tanpa selesai)
+```
+
+Arti error-nya: laptop tidak bisa mengubah nama alamat Neon menjadi alamat angka (IP). Ibarat punya nama kontak tapi tidak bisa membuka buku teleponnya. Penerjemahan nama itu butuh internet, jadi begitu WiFi mati, langkah paling awal ini yang gagal. Kalau suatu pagi ada "mulai" tanpa "selesai" dengan pesan ini, penyebabnya hampir pasti internet, bukan skripnya.
+
+Di log ada dua "mulai" jam 13.50 tanpa "selesai". Itu sisa percobaan waktu saya memperbaiki dua kesalahan tadi. Dibiarkan saja, log memang catatan apa adanya. Satu baris `ls` juga menampilkan "2026" di kolom jam: jam file sedikit di depan jam WSL sesudah sleep, dan ls menampilkan tahun kalau tanggal file ada di masa depan. Aman.
+
+Di log tertulis nama host Neon, tapi tidak ada password-nya. Tetap saya perlakukan seperti dump: simpan di laptop, tidak diunggah ke GitHub.
+
+## grep: membaca log
+
+Bagian terakhir pelajaran sintaks terminal. `grep` mencari baris yang mengandung tulisan tertentu, lalu cuma menampilkan baris itu. Di folder `/mnt/d/backup-tahfidzflow`:
+
+```
+grep selesai backup.log      1 baris: === 2026-12-22 13:52:36 selesai
+grep -c mulai backup.log     4
+grep -i error backup.log     baris pg_dump: error ... name resolution
+grep -v mulai backup.log     4 baris: dua baris ls, selesai, error
+```
+
+```
+-c    count, cuma jumlah barisnya yang ditampilkan
+-i    ignore case, huruf besar dan kecil dianggap sama (Error, ERROR, error ketemu semua)
+-v    invert, kebalikan: tampilkan baris yang TIDAK mengandung tulisan itu
+```
+
+Keempat hasil sesuai, tapi saya minta tiap hasilnya dijelaskan karena belum paham. Cara bacanya seperti memeriksa buku mutaba'ah:
+
+```
+grep selesai     setoran mana saja yang tuntas, cuma satu (13:52:36)
+grep -c mulai    berapa kali mulai setoran: 4 (dua percobaan 13.50, satu berhasil, satu WiFi mati)
+                 4 mulai tapi 1 selesai = 3 kali tidak tuntas
+grep -i error    langsung ke catatan masalahnya tanpa membaca semua
+grep -v mulai    semua yang bukan baris mulai: isi setoran dan catatan masalahnya
+```
+
+Mulai besok, cek pagi cukup dua perintah:
+
+```
+ls -lh /mnt/d/backup-tahfidzflow/
+grep 2026-12-23 /mnt/d/backup-tahfidzflow/backup.log
+```
+
+Harapannya: ada dump tanggal 23, dan grep menampilkan "mulai" sampai "selesai" sekitar jam 06.30 (atau sesudah laptop menyala kalau jam itu laptop sedang tidur).
+
+## Kosakata
+
+```
+redirect / redirection    mengalihkan keluaran dari layar ke tempat lain (>, >>)
+append                    menambahkan di bawah (>>), bukan menimpa
+overwrite                 menimpa (>)
+standard output (stdout)  jalur 1, hasil biasa
+standard error (stderr)   jalur 2, pesan error
+exec                      execute; tanpa perintah, cuma pengalihan = ubah keluaran skrip itu sendiri
+log                       catatan kejadian yang terus ditambah, seperti buku mutaba'ah
+sequence (seq)            deret angka
+name resolution           menerjemahkan nama alamat jadi alamat angka (IP)
+temporary failure         gagal sementara, biasanya karena internet
+count / ignore case / invert    -c, -i, -v di grep
+operation completed successfully (0x0)    Task Scheduler untuk angka keluar 0
+```
+
+## Yang mau dicoba
+
+```
+cek backup jalan sendiri                 besok pagi sesudah 06.30: ls -lh folder backup ada dump
+                                         tanggal 23, grep 2026-12-23 backup.log ada mulai dan selesai,
+                                         Last Run Result di Task Scheduler 0x0 dengan jam 06.30
+Vercel rollback percobaan                malam saat tidak ada guru, lalu Manage dan promote lagi
+sslmode=verify-full                      ganti di DATABASE_URL, terpisah dan hati-hati
+catatan bukti dampak TahfidzFlow         jumlah guru, santri, sejak kapan dipakai
+regex lawan wildcard                     kecil, sambil lalu waktu pakai grep (* di grep beda artinya)
+cek angka Compute Neon                   sebulan sekali
+unduh PDF sertifikat CS50P               sebelum 30 Juni 2027
 ```

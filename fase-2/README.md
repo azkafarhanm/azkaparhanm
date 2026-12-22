@@ -64,46 +64,49 @@ Soal yang salah muncul lagi di dua kuis berikutnya dengan bentuk berbeda.
 
 ## Posisi terakhir
 
-Diperbarui setiap tutup sesi. Terakhir: 21 Desember 2026, sesudah Hari 8.
+Diperbarui setiap tutup sesi. Terakhir: 22 Desember 2026, sesudah Hari 9.
 
 ```
-kuis terakhir         #40, 11/16, salah nomor:
-                      4  "Student" pakai kutip dua di SQL (Postgres mengecilkan nama tanpa kutip dua)
-                      6  generator sekali pakai: sum pertama 6, sum kedua 0 (salah dua kali berturut,
-                         sudah dibuktikan di python3, termasuk versi kurung siku = 6 dan 6)
-                      10 echo $? sesudah berhasil = 0
-                      11 print tanpa return -> 25 lalu None
-                      12 print sep="-" end="" -> halo,-parhan!
-kuis berikutnya       #41, giliran Week 1 dan Week 6
-                      kosakata: 2 dari 3 soal dari kosakata CS50P Week 1 dan Week 6,
-                      1 dari bacaan fase 2 (Hari 8: verbose, recursive, operand, hibernate, ...)
-wajib diulang         "Student" kutip dua di nama tabel SQL   di #41 dan #42, bentuk berbeda
-                      generator sekali pakai / ( ) lawan [ ]  di #41 dan #42
-                      echo $? = 0 artinya berhasil            di #41 dan #42
-                      print tanpa return -> None              di #41 dan #42
-                      sep dan end di print                    di #41 dan #42
-                      sekali lagi di #41 (benar di #40):
-                      pg_restore --list tanpa database, ${x##*/} lawan ${x%/*},
-                      source / bash baru tidak membawa variabel, __name__ saat di-import, lulled
-pemanasan berikutnya  materi Hari 8:
-                      kenapa pg_dump butuh alamat direct, bukan -pooler
-                      blok if -pooler: kenapa harus di bawah source, exit 1 gunanya apa
-                      [[ ]] lawan [ ] lawan (( ))
-                      ls -1r | tail -n +8: kenapa itu "semua kecuali 7 terbaru"
-                      xargs -r (no run if empty, bukan reverse), kenapa tanpa -r skrip gagal
-                      $LASTEXITCODE lawan $? di PowerShell
-                      kenapa centang AC power di Task Scheduler harus dihapus
-                      ulangan yang masih setengah di pemanasan Hari 7:
-                      siapa yang mengisi $X di kutip dua lawan kutip satu (bukan kutipnya)
-                      unbound = belum pernah diisi, X="" lolos set -u
-                      titik koma ; di SQL (query selesai, psql menunggu ;)
+kuis terakhir         #41, 11/17, salah nomor:
+                      1  FROM "Student" pakai kutip dua (salah ke-3 kali, sudah dibuktikan: tanpa kutip
+                         -> relation "student" does not exist, dengan kutip -> 255)
+                      3  echo $? sesudah ls gagal = 2 (bukan 0; 0 cuma untuk berhasil)
+                      4  is_even cuma print tanpa return -> if menerima None -> True lalu ganjil
+                      9  source lalu bash -c '...' -> 0 (bash baru bersih, NEON_URL tidak di-export)
+                      14 bintang di dalam kutip tidak diganti bash ("$FOLDER"/*.dump yang benar)
+                      15 operand = bahan yang dikerjakan perintah
+kuis berikutnya       #42, giliran Week 2 dan Week 7
+                      kosakata: 2 dari 3 soal dari kosakata CS50P Week 2 dan Week 7,
+                      1 dari bacaan fase 2 (Hari 9: append, redirect, stderr, name resolution, invert, ...)
+wajib diulang         dari #41, di #42 dan #43, bentuk berbeda:
+                      "Student" kutip dua, echo $? sesudah perintah gagal (bukan 0),
+                      print tanpa return di dalam if (None = false), source tidak ikut ke bash -c,
+                      * di dalam kutip, operand
+                      dari #40, terakhir kali di #42 (benar di #41 tapi jadwalnya sampai #42):
+                      generator sekali pakai / ( ) lawan [ ], sep dan end di print
+pemanasan berikutnya  ulangan Hari 8 yang belum benar:
+                      kenapa pg_dump butuh alamat direct (satu sambungan utuh), bukan -pooler
+                      if -pooler di bawah source (set -u), exit 1 = tanda GAGAL, bukan berhasil
+                      ls -1r | tail -n +8 (mulai baris 8 sampai habis), xargs tanpa -r -> missing operand,
+                      keluar 123, set -e menghentikan skrip
+                      kenapa centang AC power harus dihapus
+                      materi Hari 9:
+                      > lawan >>, jalur 1 lawan jalur 2, arti 2>&1
+                      exec >> "$LOG" 2>&1: kenapa berlaku ke semua baris, kenapa ditaruh di atas source
+                      log ada "mulai" tanpa "selesai" artinya apa
+                      grep -c, -i, -v
+                      "Temporary failure in name resolution" artinya apa
 posisi roadmap        langkah 0, pengamanan TahfidzFlow:
-                      backup.sh lengkap (source, pengaman -pooler, dump bertanggal, simpan 7 terbaru),
-                      jalan dari PowerShell lewat wsl.exe -d Ubuntu-24.04
-lanjut dari           cek task Backup TahfidzFlow di Task Scheduler (Daily 06:30, run after missed,
-                      AC power dihapus, network Any connection): $LASTEXITCODE di baris sendiri,
-                      Run manual, Last Run Result 0x0. Langkahnya di fase-2/pengamanan-tahfidzflow.md
-                      Hari 8. Lalu cek dump pagi berikutnya muncul sendiri, lalu log ke file.
+                      backup otomatis lengkap: backup.sh (log, source, pengaman -pooler, dump bertanggal,
+                      simpan 7 terbaru) + task "Backup TahfidzFlow" Daily 06:30 (Run manual 0x0)
+                      ringkasan satu halaman ada di atas fase-2/pengamanan-tahfidzflow.md
+                      sisa langkah 0: bukti jalan sendiri, rollback Vercel percobaan, sslmode,
+                      catatan bukti dampak; sesudah itu langkah 1 JavaScript
+lanjut dari           cek backup jalan sendiri Rabu 23 Des sesudah 06.30:
+                      ls -lh /mnt/d/backup-tahfidzflow/ ada dump tanggal 23,
+                      grep 2026-12-23 /mnt/d/backup-tahfidzflow/backup.log ada mulai dan selesai,
+                      Last Run Result 0x0 jam 06.30. Lalu poin berikutnya di "Yang mau dicoba" Hari 9
 murojaah fase 2       yang pertama Sabtu 26 Des 05.20, pilih dari daftar di fase-2/murojaah.md
+                      (cocokkan sesudahnya dengan ringkasan "urutan backup dari nol")
 murojaah CS50P        #15, Minggu 27 Des 05.20
 ```

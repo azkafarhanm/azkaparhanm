@@ -35,6 +35,12 @@ daftar dump lama (tanpa hapus)       berhasil Hari 8, 21 Desember (ls -1r | tail
                                      tail -n +2 tampil 19 dan 18)
 backup.sh dari PowerShell            berhasil Hari 8, 21 Desember (wsl.exe -d Ubuntu-24.04 --
                                      bash /home/azka/scripts/backup.sh, dump 570K)
+task Backup TahfidzFlow              berhasil Hari 9, 22 Desember (Create Task Daily 06:30,
+                                     Run manual, Last Run Result 0x0, dump 570K jam 07:04)
+log di backup.sh                     berhasil Hari 9, 22 Desember (exec >> "$LOG" 2>&1, mulai dan
+                                     selesai; WiFi mati: $? 1, error tercatat, tanpa selesai)
+membaca log dengan grep              berhasil Hari 9, 22 Desember (grep selesai, -c mulai 4,
+                                     -i error, -v mulai)
 ```
 
 Satu yang tidak boleh dimurojaah sembarangan: restore **selalu** ke database percobaan di branch latihan, tidak pernah ke database production.
