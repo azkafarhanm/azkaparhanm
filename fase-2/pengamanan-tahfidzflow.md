@@ -6,7 +6,7 @@ Awal ceritanya (server dan Neon, restore di branch, log Vercel, rollback, pg_dum
 
 # Ringkasan: urutan backup dari nol
 
-Satu halaman untuk dicocokkan sesudah murojaah. Waktu murojaah, tulis dulu urutan yang saya ingat, tandai yang lupa, baru buka halaman ini dan `cat ~/scripts/backup.sh`. Penjelasan lengkap tiap langkah ada di Hari 5 sampai 9 di bawah.
+Satu halaman untuk dicocokkan sesudah murojaah. Waktu murojaah, tulis dulu urutan yang saya ingat, tandai yang lupa, baru buka halaman ini dan `cat ~/scripts/backup.sh`. Penjelasan lengkap tiap langkah ada di Hari 5 sampai 10 di bawah.
 
 ```
 1. file rahasia       ~/.config/tahfidzflow/backup.env, isinya satu baris NEON_URL='postgresql://...'
@@ -19,7 +19,9 @@ Satu halaman untuk dicocokkan sesudah murojaah. Waktu murojaah, tulis dulu uruta
                         source backup.env
                         blok if -pooler -> exit 1                        (Hari 8)
                         FOLDER, TANGGAL, FILE
-                        pg_dump -Fc -d "$NEON_URL" -f "$FILE"
+                        pg_dump -Fc -d "$NEON_URL" -f "$FILE.tmp"       (tulis ke .tmp dulu, Hari 10)
+                        mv "$FILE.tmp" "$FILE"                           (gagal = mv tidak jalan)
+                        rm -f "$FOLDER"/tahfidzflow-*.dump.tmp           (sapu .tmp sisa hari gagal)
                         ls -lh "$FILE"
                         ls -1r ... | tail -n +8 | xargs -r rm -v --      (simpan 7 terbaru, Hari 8)
                         echo selesai
@@ -30,9 +32,11 @@ Satu halaman untuk dicocokkan sesudah murojaah. Waktu murojaah, tulis dulu uruta
                       + arguments di atas, hapus centang AC power, network Any connection,
                       run task as soon as possible after a scheduled start is missed
                       tes: klik kanan Run, F5, Last Run Result 0x0
+                      jendela hitam jam 06.30 JANGAN DITUTUP (ditutup = 0xC000013A, Hari 10)
 6. cek tiap pagi      ls -lh /mnt/d/backup-tahfidzflow/ ada dump tanggal hari ini
                       grep <tanggal hari ini> backup.log ada mulai dan selesai
                       mulai tanpa selesai = gagal, error-nya ada di baris bawahnya
+                      mulai tanpa selesai dan tanpa error = dihentikan paksa di tengah (0xC000013A)
 7. bukti bisa pulih   pg_restore --list file.dump (tanpa database, cuma membaca isi)
                       restore SELALU ke database percobaan di branch latihan Neon, tidak pernah
                       ke production: pg_restore -v --no-owner --no-privileges -d "$LATIHAN_URL" file.dump
@@ -1489,6 +1493,283 @@ cek backup jalan sendiri                 besok pagi sesudah 06.30: ls -lh folder
 Vercel rollback percobaan                malam saat tidak ada guru, lalu Manage dan promote lagi
 sslmode=verify-full                      ganti di DATABASE_URL, terpisah dan hati-hati
 catatan bukti dampak TahfidzFlow         jumlah guru, santri, sejak kapan dipakai
+regex lawan wildcard                     kecil, sambil lalu waktu pakai grep (* di grep beda artinya)
+cek angka Compute Neon                   sebulan sekali
+unduh PDF sertifikat CS50P               sebelum 30 Juni 2027
+```
+
+# Hari 10 - 23 Desember (Rabu)
+
+Hari yang panjang, sekitar 4 jam, dari subuh sampai sore. Pagi kuis #42 dan pemanasan. Lalu cek backup otomatis pertama jam 06.30, ternyata **gagal**, dan dari situ ketahuan dua dump terakhir isinya 0 byte. Siang backup.sh saya perbaiki dengan pola `.tmp` lalu `mv`, dilatih dulu di folder percobaan, baru dipasang dan dites dua arah. Sorenya catatan bukti dampak TahfidzFlow, latihan rollback Vercel sungguhan (sekolah libur, tidak ada guru yang memakai), dan password admin yang sempat saya lupa.
+
+## Kuis #42
+
+18 soal: nomor 1 sampai 8 ulangan dari #41 dan #40, 9 sampai 11 materi Hari 9, 12 sampai 15 CS50P Week 2 dan Week 7, 16 sampai 18 kosakata. Hasilnya **15/18**.
+
+`"Student"` pakai kutip dua akhirnya **benar**, pertama kali sesudah tiga kali salah. Ulangan lain juga benar: echo $? sesudah perintah gagal, export supaya bash -c kenal NEON_URL, * di dalam kutip, operand, generator sekali pakai, sep dan end. Yang salah:
+
+```
+3.  is_hafal cuma print, tidak return    True lalu "belum". Salah ke-4 kali (#40, #41, #42).
+                                         Tanpa return, fungsi mengembalikan None, dan if
+                                         menganggap None itu false
+12. break sejajar if                     break yang sejajar dengan if (bukan di dalamnya) jalan
+                                         di putaran pertama, jadi cuma sekali tanya
+14. regex .+@.+.edu                      titik di regex artinya "huruf apa saja", jadi
+                                         harvardXedu ikut lolos. Yang benar \.edu
+```
+
+Nomor 3 dan 14 saya buktikan di terminal:
+
+```
+fungsi tanpa return di python3 -c       print-nya tampil, nilai kembaliannya None
+re.search dengan .edu                   Match (harvardXedu lolos)
+re.search dengan \.edu                  None (ditolak)
+```
+
+Ibaratnya `print` itu santri yang membaca hafalannya keras-keras di kelas, tapi tidak menyerahkan buku setorannya ke ustadz. Orang dengar, tapi tidak ada yang tercatat. `return` itu yang menyerahkan bukunya.
+
+## Pemanasan materi Hari 8 dan 9
+
+```
+1. kenapa pg_dump butuh alamat direct    setengah
+2. exit 1 di blok if, di bawah source    BENAR
+3. centang AC power                      salah, tertukar dengan run after missed
+4. xargs tanpa -r                        hampir
+5. exec ditaruh di atas source           BENAR
+```
+
+**Nomor 1.** Bagian "pg_dump butuh satu potret utuh dalam satu sambungan" sudah benar. Yang keliru, saya kira pooler itu "membagi sambungan supaya sinkron". Bukan. Pooler itu sedikit sambungan yang **dipakai bergantian** oleh banyak pengunjung, dan sambungannya bisa berganti di tengah jalan. Untuk aplikasi web tidak masalah, untuk pg_dump masalah.
+
+**Nomor 3.** Kalau "Start the task only if the computer is on AC power" dicentang, artinya task **cuma jalan kalau laptop sedang dicas**. Jam 06.30 laptop pakai baterai, task dilewati diam-diam. Run after missed itu centang lain: menjalankan susulan kalau jam 06.30 terlewat karena laptop mati.
+
+**Nomor 4.** Missing operand sudah benar. Kurangnya: xargs keluar dengan angka 123, `set -e` menghentikan skrip, "selesai" tidak tercetak, dan backup dihitung gagal padahal dump-nya sudah jadi.
+
+## Backup otomatis pertama: gagal
+
+Pagi ini seharusnya bukti backup jalan sendiri. Hasil cek:
+
+```
+Last Run Time       23 Des 06:30:00
+Last Run Result     0xC000013A
+Next Run Time       24 Des 06:30
+grep 2026-12-23     cuma satu baris: === 2026-12-23 06:30:11 mulai
+                    tanpa error, tanpa selesai
+ls -lh              dump 18, 19, 21 masing-masing 570K
+                    dump 22: 0 byte (jam 18:52)
+                    dump 23: 0 byte (jam 06:30)
+```
+
+**0xC000013A** artinya prosesnya **dihentikan paksa** dari luar di tengah jalan, misalnya Ctrl+C atau jendelanya ditutup. Log cuma ada "mulai", tanpa pesan error, karena pg_dump tidak sempat menulis apa-apa. Dia dibunuh, bukan gagal sendiri.
+
+Penyebabnya saya sendiri: task diatur "Run only when user is logged on", jadi jam 06.30 muncul **jendela hitam** wsl di layar, dan jendela itu saya tutup. Pelajarannya: **jendela hitam jam 06.30 jangan ditutup**, biarkan sampai hilang sendiri.
+
+Lalu kenapa dump 22 juga 0 byte? Itu akibat tes WiFi mati semalam. `pg_dump -f "$FILE"` **mengosongkan file dulu** begitu mulai, baru menyambung ke Neon, baru mengisi. Waktu WiFi mati, dia gagal di tengah, filenya sudah terlanjur kosong. Dump bagus tanggal 22 (jam 07:04 dan 13:52) tertimpa jadi 0 byte. Jadi dump utuh terakhir tinggal tanggal **21**.
+
+Masalah kedua: file 0 byte itu ikut dihitung "simpan 7 terbaru". Kalau gagalnya berhari-hari, file kosong bisa menyingkirkan dump bagus yang lama.
+
+Yang saya tanya waktu itu: "gagal" itu karena filenya kosong? Bukan. Gagal itu sebabnya (internet putus, dihentikan paksa, alamat salah), angka keluarnya jadi bukan 0, lalu `set -e` berhenti. File kosong itu akibatnya. Bash cuma melihat angka keluar, tidak melihat isi file.
+
+## Perbaikan: tulis ke .tmp dulu, baru mv
+
+Ibaratnya menulis setoran di kertas coretan dulu. Kalau sudah lengkap, baru disalin ke buku mutaba'ah. Kalau setorannya putus di tengah, kertas coretannya saja yang dibuang, buku mutaba'ahnya tetap bersih.
+
+```
+pg_dump -Fc -d "$NEON_URL" -f "$FILE.tmp"     tulis ke file sementara
+mv "$FILE.tmp" "$FILE"                        ganti nama jadi nama asli (menimpa kalau sudah ada)
+rm -f "$FOLDER"/tahfidzflow-*.dump.tmp        sapu .tmp sisa hari-hari yang gagal
+```
+
+```
+mv sumber tujuan    move, di folder yang sama artinya ganti nama
+-f di rm            force: tidak mengeluh kalau file tidak ada, angka keluarnya tetap 0
+```
+
+Kalau pg_dump gagal, `set -e` berhenti **sebelum** mv. Dump lama yang bagus tidak tersentuh, yang kosong cuma `.tmp`-nya. Baris hapus "simpan 7 terbaru" cuma mencari `tahfidzflow-*.dump`, jadi `.tmp` tidak ikut dihitung.
+
+Kenapa perlu `rm -f` padahal mv sudah menimpa: mv cuma menimpa `.tmp` dengan **tanggal yang sama**. Kalau tanggal 23 gagal lalu tanggal 24 berhasil, `.tmp` tanggal 23 namanya beda, jadi tertinggal. `rm -f` yang menyapunya, dan dia cuma jalan kalau backup hari itu berhasil.
+
+### Latihan dulu di ~/latihan-tmp
+
+Sebelum menyentuh backup.sh, saya latihan dengan file tiruan (`uji-22.dump` berisi tulisan "isi dump", 9 byte). Gagal ditiru dengan `ls` ke folder yang tidak ada.
+
+```
+A. hari sama, gagal lalu berhasil        .tmp 0 byte muncul, lalu hilang ditimpa mv,
+                                         uji-22.dump 9 byte
+B. beda hari, tanpa rm -f                22 gagal, 23 berhasil: uji-22.dump tetap 9 byte (selamat),
+                                         uji-22.dump.tmp 0 byte tertinggal
+C. dengan rm -f                          uji-22.dump.tmp terhapus, tiga dump 9 byte tetap
+D. rm tanpa -f saat tidak ada .tmp       cannot remove, angka 1, tanpa "selesai"
+   rm -f saat tidak ada .tmp             selesai, angka 0
+```
+
+Bagian D saya coba juga versi saya sendiri: baris sukses lalu rm tanpa -f. Hasilnya mv jalan, dump-nya bagus, tapi angka keluarnya 1. Artinya backup berhasil tapi **dilaporkan gagal**. Alarm palsu. Makanya pakai `-f`.
+
+Salah ketik yang saya temui:
+
+```
+ls//tidak-ada (tanpa spasi)    bash mencari perintah bernama "ls//tidak-ada". .tmp tetap
+                               dibuat, karena > dikerjakan sebelum perintahnya dicari
+total 4 di ls -l               itu KB blok disk. File 9 byte tetap memakai satu blok 4 KB
+```
+
+**Bonus E: tanpa set -e.** Ini yang paling menakutkan.
+
+```
+tanpa set -e     ls gagal, tapi mv tetap jalan
+                 uji-25.dump jadi 0 byte, .tmp hilang
+echo $?          0
+```
+
+`$?` cuma melaporkan angka perintah **terakhir**. Yang terakhir mv, dan mv berhasil, jadi 0. Kalau backup.sh tidak pakai `set -e`, Task Scheduler akan lapor 0x0 padahal dump-nya kosong. Gagal diam-diam, itu yang paling berbahaya.
+
+Waktu pertama mencoba bonus E saya lupa kutip satu pembuka sesudah `bash -c`. Akibatnya kutip satu di ujung malah membuka kutip baru, terminal menampilkan `>` (menunggu kutip ditutup). Saya tekan Ctrl+C, angkanya **130**. Angka 130 itu tanda dihentikan dengan Ctrl+C.
+
+Terakhir `rm -r ~/latihan-tmp`. `-r` itu recursive: folder beserta seluruh isinya, tidak masuk recycle bin. Tidak pernah dipakai ke folder backup.
+
+### Memasang di backup.sh
+
+Baris pg_dump lama diganti tiga baris di atas, sisanya tidak disentuh. Sempat ada satu baris yang tidak sengaja menyambung jadi `...dump.tmpls -lh $FILE`, lalu saya pisahkan lagi jadi dua baris.
+
+Sebelum itu laptop sempat restart. Karena centang run after missed, Task Scheduler menjalankan susulan jam 12:51 (masih skrip lama), dan kali ini jendelanya tidak ditutup:
+
+```
+dump 23           570K
+backup.log        mulai dan selesai 12:51:18
+```
+
+Dump 22 yang kosong saya hapus, dump 23 yang baru disimpan.
+
+### Hasil dua arah dengan skrip baru
+
+```
+manual, 13:50          berhasil, dump 23 570K, log mulai dan selesai
+WiFi mati, 13:53       echo $? 1
+                       log: could not translate host name ... Temporary failure in name resolution
+                       dump 23 TETAP 570K (dulu ini yang jadi 0 byte)
+                       tahfidzflow-2026-12-23.dump.tmp 0 byte tertinggal
+WiFi nyala, 13:57      echo $? 0, .tmp tersapu
+```
+
+Pelajarannya: dengan `.tmp` lalu `mv`, backup yang gagal **tidak bisa** menimpa dump yang bagus.
+
+Untuk latihan besok saya buat dokumen bacaan "Alur backup TahfidzFlow dari nol" di Claude Docs.
+
+## Catatan bukti dampak (per 23 Des 2026)
+
+- Dipakai di SMPIT Al Husna, program Akademik (8 rombel, 7A–9B) dan Boarding.
+- Pengguna: 8 guru dengan akun sendiri (termasuk koordinator tahfidz); aku sebagai admin.
+- Santri: 255 tercatat, 253 aktif (cek langsung di database produksi, 23 Des 2026).
+- Sejarah: repo dibuat 23 Apr 2026, deploy pertama 5 Mei, rilis produksi v1.0.0 1 Jul 2026, data uji dihapus 12 Jul.
+- Guru mulai mencatat data asli 13 Jul 2026 (awal TA 2026/2027); sampai 23 Des ada 4.381 setoran dan 663 murojaah.
+- Fitur rapor dari data aplikasi dibuat 20 Nov 2026 untuk rapor semester 1 2026/2027.
+
+Gunanya sebagai bukti bahwa aplikasi saya benar-benar dipakai orang, bukan cuma proyek latihan. Nanti dipakai untuk CV, portofolio, README repo tahfidz-tracker, dan bahan cerita waktu wawancara. Angkanya diperbarui beberapa bulan sekali.
+
+Angkanya dari satu query SELECT (cuma membaca) di SQL Editor Neon, branch production (sekarang satu-satunya branch), database neondb. Tanggalnya dari riwayat repo tahfidz-tracker. Di riwayat itu ada **tag**, yaitu penanda di git untuk satu versi rilis, misalnya v1.0.0.
+
+## Rollback Vercel: latihan sungguhan
+
+Sekolah sedang libur, tidak ada guru yang memakai TahfidzFlow, jadi latihannya siang hari.
+
+Sebelum menekan, saya tebak dulu: datanya ikut mundur atau tidak? Jawaban saya: datanya tidak mundur, karena data itu diurus database. Yang mundur fitur atau kodenya. **Benar.**
+
+Cek dulu isi perubahan di antara dua versi:
+
+```
+posisi sekarang (alamat pulang)    5315866  Merge pull request #3, 17 Des
+tujuan mundur                      91ad5a8  Merge pull request #2, 17 Des
+isi perbedaannya                   cuma cara menghitung kolom "Penuh" di laporan Boarding
+                                   tidak ada perubahan tabel database, tidak ada ganti env
+```
+
+Kenapa harus dicek: rollback cuma memundurkan **kode**, database tetap versi terbaru. Kalau di antaranya ada perubahan bentuk tabel (migration), kode lama bisa bingung membaca tabel baru dan aplikasinya error.
+
+Langkahnya:
+
+```
+1. ⋯ di baris 91ad5a8, Instant Rollback, alasan "TRAINING", Continue, Confirm
+2. label Production biru pindah ke 91ad5a8 (ikon putar balik)
+   tanda silang merah di 5315866 = baru ditinggalkan, bukan rusak
+3. ⋯ di baris 5315866, Promote
+4. label Production biru kembali ke 5315866
+```
+
+Menu Instant Rollback di baris paling atas abu-abu, karena tidak bisa mundur ke dirinya sendiri.
+
+### Yang tadinya saya salah paham
+
+Saya kira rollback itu menghapus error dari kode. Ternyata tidak. Kode yang error **tetap ada di main**. Rollback cuma memindah versi yang tayang ke guru.
+
+Simpelnya, rollback itu tombol "batal" untuk kode. Kalau versi baru error, guru tidak perlu menunggu saya memperbaiki. Mundurkan dulu ke versi kemarin, lalu perbaiki dengan tenang. Ibaratnya revisi panduan setoran ternyata salah, panduan lama dipasang lagi di papan pengumuman, catatan setoran santri tetap utuh.
+
+```
+rollback    kodenya yang rusak, datanya aman
+backup      datanya yang rusak atau terhapus, kodenya tidak tersentuh
+```
+
+Urutan kalau suatu hari kejadian:
+
+```
+1. versi B (fitur baru) tayang, ternyata error (regression)
+2. rollback ke versi A, guru bisa pakai lagi
+3. perbaiki kode, push, jadi versi C (fitur baru yang sudah dibetulkan)
+4. cek C di alamat deployment-nya sendiri, bukan alamat utama
+5. promote C. Versi B tidak pernah ditayangkan lagi
+```
+
+Kata saya sendiri: kalau kita lagi di tahap rollback, apa pun kode yang kita push itu harus lewat promote dulu. Baik push perbaikan C tadi, ataupun ada kode baru, tetap harus lewat promote. Push tetap dibangun Vercel (Ready), tapi **ditahan**. Sesudah satu kali promote, push berikutnya kembali tayang otomatis seperti biasa.
+
+Kalau mau membuang commit yang error dari main sama sekali, caranya lewat Git, bukan Vercel: **git revert**, membuat commit baru yang membatalkan isi commit yang bermasalah. Itu nanti di langkah 2 roadmap. Pasangannya: rollback di Vercel menyelamatkan guru saat itu juga, revert atau perbaikan di Git membersihkan kodenya.
+
+## Password admin yang lupa
+
+Saya lupa password admin TahfidzFlow. Yang saya pelajari dari kodenya sendiri:
+
+```
+yang disimpan           bukan password, tapi hash-nya, di kolom "passwordHash" tabel "User"
+hash                    semacam sidik jari: dari password bisa dibuat hash,
+                        tapi hash tidak bisa dibalik jadi password
+library                 bcryptjs
+fitur lupa password     belum ada. Ganti di Profil butuh password lama.
+                        Menu Admin > Guru cuma untuk akun guru
+file seed               web/prisma/seed.ts membuat akun admin contoh dengan password contoh.
+                        Jangan dijalankan ke produksi (menimpa admin, menambah data contoh)
+```
+
+Ternyata password-nya ketemu dan cocok. Karena password contoh itu tertulis di kode, siapa pun yang pernah melihat repo bisa tahu, jadi harus segera diganti di halaman Profil dan disimpan di Google Password Manager. Password apa pun tidak ditulis di catatan ini.
+
+Kalau suatu hari benar-benar tidak ketemu, jalannya: backup dulu, buat hash baru sendiri dengan bcryptjs, lalu UPDATE kolom "passwordHash" untuk akun admin di SQL Editor. Yang ditempel ke Neon cuma hash-nya, karena riwayat SQL Editor menyimpan semua query.
+
+## Kosakata
+
+```
+hash                  sidik jari satu arah dari password, tidak bisa dibalik
+bcrypt                cara membuat hash password yang sengaja lambat supaya susah ditebak
+rollback              mundur ke versi kode sebelumnya
+promote               menjadikan satu deployment sebagai yang tayang
+regression            fitur yang tadinya jalan jadi rusak sesudah perubahan baru
+revert                membatalkan isi satu commit dengan commit baru
+tag                   penanda di git untuk satu versi rilis (v1.0.0)
+recursive (-r)        folder beserta seluruh isinya
+force (-f)            paksa, tidak bertanya dan tidak mengeluh kalau file tidak ada
+name resolution       menerjemahkan nama alamat jadi alamat angka (IP)
+atomic                semua atau tidak sama sekali (.tmp lalu mv: dump-nya utuh atau tidak berubah)
+terminated (0xC000013A)    proses dihentikan paksa dari luar
+```
+
+## Yang mau dicoba
+
+```
+cek backup jalan sendiri                 Kamis 24 Des sesudah 06.30, jendela hitam dibiarkan:
+                                         ls -lh ada dump 24 sekitar 570K, grep 2026-12-24 backup.log
+                                         ada mulai dan selesai, Last Run Result 0x0
+latihan backup dari nol (bertangga)      1) alur dengan kata sendiri dari ingatan, 2) cocokkan dengan
+                                         ringkasan di atas, tandai yang lupa, 3) kerangka isian kosong
+                                         backup.sh, 4) layar kosong di ~/latihan-backup
+                                         (backup.sh asli dan /mnt/d tidak disentuh)
+sslmode=verify-full                      ganti di DATABASE_URL Vercel, deploy ulang, rollback siap
+                                         sebagai tombol batal
+ganti password admin                     di halaman Profil, simpan di Google Password Manager
 regex lawan wildcard                     kecil, sambil lalu waktu pakai grep (* di grep beda artinya)
 cek angka Compute Neon                   sebulan sekali
 unduh PDF sertifikat CS50P               sebelum 30 Juni 2027

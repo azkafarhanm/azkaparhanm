@@ -41,6 +41,12 @@ log di backup.sh                     berhasil Hari 9, 22 Desember (exec >> "$LOG
                                      selesai; WiFi mati: $? 1, error tercatat, tanpa selesai)
 membaca log dengan grep              berhasil Hari 9, 22 Desember (grep selesai, -c mulai 4,
                                      -i error, -v mulai)
+backup.sh dengan .tmp lalu mv        berhasil Hari 10, 23 Desember (manual 570K; WiFi mati: $? 1,
+                                     dump 23 tetap 570K, .tmp kosong tertinggal; WiFi nyala: .tmp
+                                     tersapu rm -f)
+rollback Vercel lalu promote         berhasil Hari 10, 23 Desember (Instant Rollback 5315866 ke
+                                     91ad5a8, lalu Promote 5315866 lagi). Cek dulu isi perbedaannya,
+                                     dan cuma saat tidak ada guru yang memakai
 ```
 
 Satu yang tidak boleh dimurojaah sembarangan: restore **selalu** ke database percobaan di branch latihan, tidak pernah ke database production.
