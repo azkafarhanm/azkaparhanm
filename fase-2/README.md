@@ -9,8 +9,8 @@ Jembatan dari CS50P ke sini ada di [`cs50p/setelah-sertifikat.md`](../cs50p/sete
 Target bulan 5 sampai 7. Praktiknya di `aplikasi-apotik` dan TahfidzFlow.
 
 ```
-0. pengamanan TahfidzFlow    backup, log error, rollback (tugas fase 0 yang belum dikerjakan)
-   catatan bukti dampak      jumlah guru, santri, sejak kapan dipakai
+0. pengamanan TahfidzFlow    backup, log error, rollback, sslmode     SELESAI 24 Des 2026
+   catatan bukti dampak      jumlah guru, santri, sejak kapan dipakai SELESAI 23 Des 2026
 1. JavaScript dan cara kerja web
 2. Git lewat terminal
 3. TypeScript dan SQL
@@ -64,54 +64,50 @@ Soal yang salah muncul lagi di dua kuis berikutnya dengan bentuk berbeda.
 
 ## Posisi terakhir
 
-Diperbarui setiap tutup sesi. Terakhir: 23 Desember 2026, sesudah Hari 10.
+Diperbarui setiap tutup sesi. Terakhir: 24 Desember 2026, sesudah Hari 11.
 
 ```
-kuis terakhir         #42, 15/18, salah nomor:
-                      3  is_hafal cuma print tanpa return -> if menerima None -> "belum"
-                         (salah ke-4 kali: #40 no 11, #41 no 4, #42 no 3)
-                      12 break sejajar if -> jalan di putaran pertama, cuma sekali tanya
-                      14 regex .+@.+.edu meloloskan harvardXedu, titik = huruf apa saja -> \.edu
-                      "Student" kutip dua BENAR, pertama kali sesudah 3 kali salah
-kuis berikutnya       #43, giliran Week 3 dan Week 8
-                      kosakata: 2 dari 3 soal dari kosakata CS50P Week 3 dan Week 8,
-                      1 dari bacaan fase 2 (Hari 10: hash, rollback, promote, regression, revert,
-                      tag, recursive, force, atomic, terminated)
-wajib diulang         dari #42, di #43 dan #44, bentuk berbeda:
-                      print tanpa return (None), break sejajar if, titik di regex (\.)
-                      dari #41, terakhir kali di #43 (benar di #42):
-                      "Student" kutip dua, echo $? sesudah perintah gagal (bukan 0),
-                      export supaya bash -c kenal NEON_URL, * di dalam kutip, operand
-                      generator sekali pakai dan sep/end sudah selesai jadwalnya
-pemanasan berikutnya  ulangan yang belum benar:
-                      arti pooler (sedikit sambungan dipakai bergantian, bisa ganti di tengah)
-                      centang AC power = cuma jalan kalau laptop dicas (beda dengan run after missed)
-                      xargs tanpa -r: keluar 123, set -e berhenti, tanpa "selesai"
-                      materi Hari 10:
-                      kenapa .tmp lalu mv (gagal = mv tidak jalan, dump bagus selamat)
-                      rm -f lawan rm (tidak ada file: 0 lawan 1 = alarm palsu)
-                      $? cuma angka perintah terakhir (tanpa set -e: gagal diam-diam)
-                      0xC000013A artinya apa, 130 artinya apa
-                      rollback: push ditahan sampai promote, yang di-promote versi perbaikan C,
-                      error tetap di main (revert lewat Git)
-posisi roadmap        langkah 0, pengamanan TahfidzFlow:
-                      backup otomatis lengkap + diperbaiki (.tmp lalu mv, dites dua arah),
-                      catatan bukti dampak SELESAI, rollback Vercel percobaan SELESAI
-                      sisa langkah 0: sslmode=verify-full, bukti jalan sendiri (Kamis 06.30);
-                      sesudah itu langkah 1 JavaScript
-lanjut dari           Kamis 24 Des: cek backup 06.30 (jendela hitam dibiarkan):
-                      ls -lh /mnt/d/backup-tahfidzflow/ ada dump 24 sekitar 570K,
-                      grep 2026-12-24 /mnt/d/backup-tahfidzflow/backup.log ada mulai dan selesai,
-                      Last Run Result 0x0 jam 06.30
-                      lalu latihan backup dari nol, bertangga:
-                      1) tulis alur dengan kata sendiri dari ingatan
-                      2) cocokkan dengan ringkasan di atas pengamanan-tahfidzflow.md, tandai yang lupa
-                      3) kerangka backup.sh dengan isian kosong
-                      4) layar kosong di ~/latihan-backup (backup.sh asli dan /mnt/d tidak disentuh)
-                      bacaan: Claude Doc "Alur backup TahfidzFlow dari nol"
-                      https://claude.ai/artifact/XiGpbRkcSRv8m1hSuT22qc
-                      sesudahnya sslmode=verify-full
-murojaah fase 2       yang pertama Sabtu 26 Des 05.20, pilih dari daftar di fase-2/murojaah.md
-                      (cocokkan sesudahnya dengan ringkasan "urutan backup dari nol")
+kuis terakhir         #43, 17/18, salah nomor:
+                      14 "-5".isnumeric() False -> "bukan angka", padahal int("-5") bisa
+                         (isnumeric juga False untuk " 5 ", int(" 5 ") tetap 5)
+                      ulangan #42 semua BENAR: print tanpa return (pertama kali), break di dalam if,
+                      titik di regex. Ulangan #41 semua benar, jadwalnya selesai
+kuis berikutnya       #44, giliran Week 4 dan Week 9
+                      kosakata: 2 dari kosakata CS50P Week 4 dan Week 9,
+                      1 dari Hari 11 (diff, pipeline, redeploy, preview, snapshot, certificate,
+                      man-in-the-middle, Function Invocations lawan Runtime Logs, suspend, abort)
+wajib diulang         dari #43, di #44 dan #45, bentuk berbeda:
+                      isnumeric dengan "-5" dan " 5 " (lawan int)
+                      dari #42, terakhir kali di #44:
+                      print tanpa return (None), break di dalam if, titik di regex (\.)
+                      permintaan Azka, di SETIAP kuis/pemanasan/latihan sampai nempel:
+                      kutip dua (hidup: $VAR, $(cmd)) lawan kutip satu (beku: date '+%Y ...')
+                      lawan tanpa kutip (pola *-pooler*, tahfidzflow-*.dump)
+                      "$FILE" bukan $"FILE"; $(date +%Y-%m-%d) bukan $("date ...")
+                      arti flag: set -e -u, pg_dump -Fc -d -f, ls -lh, ls -1r, tail -n +8,
+                      xargs -r, rm -v, rm -f, --, mkdir -p
+                      2>&1 bukan 2&>1 (exec: 2: not found, exit 127)
+pemanasan berikutnya  materi Hari 11:
+                      angka pipeline = perintah terakhir (ls error tersembunyi di balik xargs,
+                      set -e tidak berhenti, jadi log harus dibaca)
+                      echo $? cuma angka perintah tepat sebelumnya
+                      >> membuat file log sendiri, yang wajib ada cuma foldernya
+                      tujuan verify-full (enkripsi + cek sertifikat, man-in-the-middle)
+                      kenapa DATABASE_URL harus pooler tapi pg_dump harus direct
+                      preview lawan production: variabel disalin saat deployment dibuat
+                      ulangan pemanasan pagi yang masih setengah:
+                      pooler: sambungan bisa BERGANTI di tengah, potret pg_dump menempel ke satu
+                      run after missed = TERLEWAT (laptop mati/sleep), bukan gagal
+                      xargs tanpa -r: missing operand -> 123 -> set -e berhenti -> tanpa "selesai"
+posisi roadmap        langkah 0 SELESAI (backup otomatis terbukti 24 Des 06.30, bukti dampak,
+                      rollback Vercel, sslmode=verify-full di production)
+                      berikutnya langkah 1, JavaScript dan cara kerja web
+lanjut dari           Jumat 25 Des: sesudah kuis #44 dan pemanasan, DISKUSI ROADMAP langkah 1
+                      (JavaScript): apa yang dipelajari, dari mana, praktiknya di mana
+                      catatan: pakai link production TahfidzFlow, bukan link preview 17 Des
+                      (preview masih alamat lama dan tersambung ke database asli)
+murojaah fase 2       yang pertama Sabtu 26 Des 05.20. Calon: backup.sh dari layar kosong di
+                      ~/latihan-backup, lalu diff dengan ~/scripts/backup.sh
+                      (hari ini yang terlupa cuma rm -f .tmp sisa)
 murojaah CS50P        #15, Minggu 27 Des 05.20
 ```

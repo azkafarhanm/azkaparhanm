@@ -47,6 +47,16 @@ backup.sh dengan .tmp lalu mv        berhasil Hari 10, 23 Desember (manual 570K;
 rollback Vercel lalu promote         berhasil Hari 10, 23 Desember (Instant Rollback 5315866 ke
                                      91ad5a8, lalu Promote 5315866 lagi). Cek dulu isi perbedaannya,
                                      dan cuma saat tidak ada guru yang memakai
+backup otomatis jalan sendiri        berhasil Hari 11, 24 Desember (06.30, jendela hitam dibiarkan:
+                                     dump 570K, mulai 06:30:09 selesai 06:30:17, 0x0)
+backup.sh dari layar kosong          berhasil Hari 11, 24 Desember (~/latihan-backup, LOG dan FOLDER
+                                     di situ: dump 570K, $? 0, log bersih; diff dengan aslinya,
+                                     yang terlupa cuma rm -f .tmp sisa)
+diff dua skrip                       berhasil Hari 11, 24 Desember (< file pertama, > file kedua,
+                                     kosong = sama persis)
+sslmode=verify-full di Vercel        berhasil Hari 11, 24 Desember (alamat pooled baru dari Neon,
+                                     Edit DATABASE_URL, Redeploy, Runtime Logs production kosong).
+                                     Mengubah production: cuma saat tidak ada guru, rollback siap
 ```
 
 Satu yang tidak boleh dimurojaah sembarangan: restore **selalu** ke database percobaan di branch latihan, tidak pernah ke database production.

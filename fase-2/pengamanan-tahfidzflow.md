@@ -1774,3 +1774,369 @@ regex lawan wildcard                     kecil, sambil lalu waktu pakai grep (* 
 cek angka Compute Neon                   sebulan sekali
 unduh PDF sertifikat CS50P               sebelum 30 Juni 2027
 ```
+
+# Hari 11 - 24 Desember (Kamis)
+
+Sekitar 4 jam. Pagi kuis #43 dan pemanasan, lalu **bukti backup jalan sendiri** jam 06.30 akhirnya berhasil. Sesudah itu latihan backup dari nol bertangga sampai tangga 4 (layar kosong), dan dari situ ketahuan kendala saya yang sebenarnya: kutip, letak `$`, dan arti flag. Sore `sslmode=verify-full` dipasang di Vercel. Dengan itu **langkah 0 roadmap selesai semua**.
+
+## Kuis #43
+
+18 soal: ulangan dari #41 dan #42, materi Hari 10, CS50P Week 3 dan Week 8, 3 kosakata. Hasilnya **17/18**.
+
+Ulangan wajib dari #42 semuanya **benar**: print tanpa return (pertama kali benar sesudah 4 kali salah), break di dalam if, titik di regex. Ulangan dari #41 juga benar semua, jadi jadwalnya selesai ("Student" kutip dua, echo $?, export, * di dalam kutip, operand).
+
+Yang salah nomor 14: `"-5".isnumeric()` hasilnya False, jadi program menjawab "bukan angka", padahal `int("-5")` bisa. Saya buktikan di terminal:
+
+```
+"-5".isnumeric()     False   (tanda minus bukan angka)
+" 5 ".isnumeric()    False   (spasi juga bukan angka)
+int(" 5 ")           5       (int membuang spasi dan menerima minus)
+```
+
+Jadi isnumeric itu ketat sekali: cuma lolos kalau **semua** hurufnya angka. Untuk mengecek input angka dari pengguna lebih aman pakai `int()` di dalam try/except.
+
+## Pemanasan
+
+```
+1. pooler                        hampir
+2. AC power dan run after missed AC power BENAR (dulu salah), run after missed setengah
+3. xargs tanpa -r                setengah
+4. 0xC000013A dan 130            BENAR
+5. rollback dan git revert       BENAR
+```
+
+**Nomor 1.** "Sedikit sambungan dibagi" dan "pg_dump butuh potret utuh satu waktu" sudah benar. Kurangnya: sambungan pooler bisa **berganti di tengah jalan**, sedangkan potret pg_dump menempel ke satu sambungan. Kalau sambungannya diganti, potretnya rusak.
+
+**Nomor 2.** Saya bilang run after missed itu "kalau gagal". Yang benar **terlewat**: jam 06.30 laptop sedang mati atau sleep, jadi task belum sempat mulai sama sekali. Kalau sudah mulai lalu gagal, itu tidak diulang.
+
+**Nomor 3.** Saya cuma menyebut kesimpulannya (dilaporkan gagal padahal dump jadi). Rantainya belum: tidak ada dump lama untuk dihapus, rm dijalankan tanpa nama, `missing operand`, xargs keluar dengan **123**, `set -e` menghentikan skrip, "selesai" tidak tercetak.
+
+## Bukti backup jalan sendiri
+
+Jendela hitam jam 06.30 saya biarkan sampai hilang sendiri. Hasil cek:
+
+```
+dump 24              tahfidzflow-2026-12-24.dump 570K, jam 06:30
+backup.log           === 2026-12-24 06:30:09 mulai
+                     === 2026-12-24 06:30:17 selesai    (8 detik)
+Last Run Result      0x0
+```
+
+Waktu grep, saya cari `tahfidzflow-2026-12-24` dan cuma kena baris `ls`. Baris mulai dan selesai cuma berisi `2026-12-24` tanpa awalan nama file, jadi yang benar `grep 2026-12-24 backup.log`.
+
+Kemarin gagal karena jendelanya saya tutup, hari ini dibiarkan dan berhasil. Backup otomatis TahfidzFlow sudah terbukti jalan sendiri.
+
+## Latihan backup dari nol, bertangga
+
+Bacaannya Claude Doc "Alur backup TahfidzFlow dari nol".
+
+### Tangga 1: alur dari ingatan
+
+Saya baca Doc-nya dulu, salin ke kertas, lalu coba ingat. Yang murni dari ingatan cuma langkah 1 dan 2. Sesudah melihat lagi: 1 file rahasia, 2 skrip, 3 tes di Ubuntu, 4 tes dari Windows, 5 Task Scheduler, 7 pulihkan dengan pg_restore.
+
+```
+lupa sama sekali     langkah 6, cek tiap pagi
+detail yang hilang   chmod 600, dan filenya di ~/.config, bukan di /mnt/d
+                     pg_restore --list dulu, restore SELALU ke branch latihan
+```
+
+### Tangga 3: kerangka dengan 11 isian
+
+Ternyata saya menulis seluruh skripnya dari ingatan, bukan cuma isiannya. Hasilnya **10/11**.
+
+Salahnya di isian 3: saya tulis `2&>1`, yang benar `2>&1`. Dicoba di cloud:
+
+```
+exec >> "$LOG" 2&>1     bash membaca "2" sebagai perintah untuk exec,
+                        lalu &>1 jadi file bernama "1"
+hasilnya                exec: 2: not found, exit 127, log kosong,
+                        "mulai" tidak tercatat, error masuk ke file "1"
+```
+
+Cara mengingat urutannya: `2>` dulu (error diarahkan), baru `&1` (ke tempat yang sama dengan output). Tanda `&` di sini artinya "nomor saluran, bukan nama file".
+
+### Tangga 4: layar kosong
+
+File `~/latihan-backup/latihan-backup.sh`, dengan LOG dan FOLDER diarahkan ke `/home/azka/latihan-backup`, supaya backup.sh asli dan `/mnt/d` tidak tersentuh. backup.env tidak dibuat ulang, tinggal dipakai lewat `source`. Itu juga alasan alamatnya di file terpisah: skripnya bisa ditulis ulang dan dicocokkan tanpa password ikut tertulis.
+
+Untuk memastikan backup.env tidak lewat pooler tanpa menampilkan isinya:
+
+```
+grep -c pooler ~/.config/tahfidzflow/backup.env    0 = aman (cuma menghitung, alamat tidak tampil)
+```
+
+backup.log tidak perlu dibuat dulu. `>>` membuatnya sendiri kalau belum ada. Yang wajib ada cuma foldernya (`mkdir -p`).
+
+Saya tulis tangan dari ingatan, tanpa lihat apa-apa. Urutan kerangkanya sudah **benar**, `2>&1` juga sudah tepat. Tapi penulisannya banyak yang salah:
+
+```
+yang saya tulis                         yang benar
+LOG=/home/azka/latihan-backup           LOG=/home/azka/latihan-backup/backup.log
+echo mulai sebelum exec                 exec dulu, baru echo (kalau tidak, "mulai" ke layar)
+exec >> > "$LOG" 2>&1                   exec >> "$LOG" 2>&1
+date tanpa $( ) dan tanpa %             echo "=== $(date '+%Y-%m-%d %H:%M:%S') mulai"
+source ~/scripts/.config/...            source ~/.config/tahfidzflow/backup.env
+if dengan sisi kiri kosong,             if [[ "$NEON_URL" == *-pooler* ]]; then
+  polanya dikutip
+TANGGAL=$("date +Y-m-d H:M:S")          TANGGAL=$(date +%Y-%m-%d)
+$"FOLDER/..." (di banyak baris)         "$FOLDER/tahfidzflow-$TANGGAL.dump"
+-Fc tanpa pg_dump di depannya           pg_dump -Fc -d "$NEON_URL" -f "$FILE.tmp"
+mv dengan >                             mv "$FILE.tmp" "$FILE"
+rm -f .tmp sisa                         terlewat
+```
+
+Pola yang paling sering: saya menulis `$"FILE"`, padahal yang benar `"$FILE"`. `$` itu bagian dari nama variabel, jadi nempel ke nama dan ada di dalam kutip.
+
+### Perbaikan satu per satu, dibaca dari log
+
+Setiap kali jalan saya cek `echo $?`, `ls -lh`, dan `cat backup.log`. Urutan error-nya:
+
+```
+1. exec >> > "$LOG"             syntax error near unexpected token 2
+                                (> kedua tidak diikuti nama file, malah angka 2)
+2. source ~/scripts/.config/... No such file or directory, exit 1
+                                (saya sempat lihat echo $? 0, karena ada perintah lain
+                                di antaranya. echo $? cuma angka perintah tepat sebelumnya)
+3. $"FOLDER/..."                pg_dump: could not open output file "FOLDER/tahfizdflow-..."
+                                kata FOLDER tertulis apa adanya, karena $ di luar kutip
+4. mv "$FILE.tmp" "$FILE.tmp"   mv: ... are the same file (dua sisinya sama-sama .tmp)
+5. ls 1r ... .dump/             ls: cannot access '1r' (kurang minus)
+                                ls: cannot access '.../tahfidzflow-*.dump/' (/ di ujung,
+                                padahal itu nama file, bukan folder)
+6. tahfizdflow                  z dan d tertukar. Dump-nya jadi, tapi ls dan xargs mencari
+                                tahfidzflow-*.dump, jadi tidak ada yang cocok
+```
+
+Run terakhir **berhasil**:
+
+```
+echo $?           0
+dump              tahfidzflow-2026-12-24.dump 570K
+log               mulai 14:47:50, aman, baris ls, selesai 14:47:56, tanpa error
+```
+
+Dump yang salah eja saya hapus.
+
+### Pelajaran penting: angka pipeline = perintah terakhir
+
+Di percobaan 5 dan 6, ls **error**, tapi skrip tetap jalan sampai "selesai" dan `echo $?` 0. Kenapa `set -e` tidak berhenti?
+
+```
+ls -1r ... | tail -n +8 | xargs -r rm -v --
+```
+
+Untuk perintah bersambung pakai `|`, bash cuma melihat angka perintah **terakhir**, yaitu xargs. ls gagal, tapi xargs tidak menerima nama apa-apa, jadi `-r` membuatnya diam dan keluar 0. Hasilnya error-nya tersembunyi.
+
+Ibaratnya laporan halaqah yang cuma ditanda tangani ustadz terakhir. Kalau santri pertama tidak setor tapi ustadz terakhir bilang "beres", laporannya tetap kelihatan beres. Makanya **log harus dibaca**, jangan cuma melihat angka 0.
+
+### Cocokkan dengan aslinya: diff
+
+```
+diff latihan-backup.sh ~/scripts/backup.sh
+```
+
+**diff** membandingkan dua file baris per baris. `<` baris dari file pertama, `>` dari file kedua, `3c3` artinya baris 3 diganti. Kosong = dua file sama persis.
+
+```
+set -ue lawan set -eu      sama, urutan huruf flag tidak berpengaruh
+LOG dan FOLDER             memang sengaja beda
+baris echo mulai           kelihatan sama, bedanya cuma spasi tak terlihat
+blok if                    saya tambah else echo aman, kalimatnya beda. Dua-duanya benar
+pg_dump spasi dobel        tidak berpengaruh
+rm -f .tmp sisa            SATU-SATUNYA yang benar-benar hilang
+```
+
+Baris `rm -f "$FOLDER"/tahfidzflow-*.dump.tmp` saya tambahkan sesudah mv dan sebelum ls. Jadi dari seluruh skrip, yang benar-benar terlupa cuma satu baris.
+
+## Kendala saya yang sebenarnya: kutip, $, dan flag
+
+Kata saya sendiri: kerangkanya sudah aman, sudah tahu. Kendalanya di sintaks: kapan pakai kutip satu, kapan kutip dua, dollar sign-nya di mana, dan kadang lupa makna flag-nya.
+
+Aturan kutip cuma tiga:
+
+```
+kutip dua " "     isinya "dihidupkan": $VAR diganti isinya, $(perintah) dijalankan
+                  dipakai hampir di semua tempat yang ada variabel
+                  "$FILE"   "$FOLDER/tahfidzflow-$TANGGAL.dump"
+kutip satu ' '    isinya "dibekukan", dibaca persis apa adanya
+                  dipakai kalau ada spasi atau % tapi tidak ada variabel
+                  date '+%Y-%m-%d %H:%M:%S'
+tanpa kutip       untuk pola bintang yang memang harus dicocokkan
+                  *-pooler*   tahfidzflow-*.dump   (kalau dikutip, bintangnya jadi bintang biasa)
+```
+
+Soal `$`:
+
+```
+$FILE         $ nempel di depan nama
+"$FILE"       kutipnya membungkus dari luar (BUKAN $"FILE")
+$(date ...)   jalankan perintah di dalamnya, ambil hasilnya
+```
+
+Arti flag yang ada di skrip:
+
+```
+set -e          berhenti kalau ada perintah yang gagal
+set -u          berhenti kalau ada variabel yang belum diisi
+pg_dump -Fc     format custom (bisa dipulihkan dengan pg_restore)
+pg_dump -d      alamat database
+pg_dump -f      nama file hasil
+ls -lh          daftar lengkap, ukuran mudah dibaca (570K)
+ls -1r          satu nama per baris, urutan terbalik (terbaru di atas)
+tail -n +8      ambil mulai baris ke-8 ke bawah (7 terbaru aman)
+xargs -r        jangan jalan kalau tidak ada nama yang masuk
+rm -v           tampilkan nama yang dihapus
+rm -f           jangan protes kalau filenya tidak ada
+--              tanda "sesudah ini cuma nama file"
+mkdir -p        buat folder, tidak protes kalau sudah ada
+```
+
+Saya minta aturan-aturan ini dimasukkan ke kuis, pemanasan, atau latihan, diulang terus supaya nempel di otak.
+
+Bash sendiri tidak dibuat kursus terpisah. Sesuai pegangan "satu jalur utama per fase", ini terlatih sambil jalan di langkah 2 roadmap (Git lewat terminal), di kuis harian, dan di murojaah Sabtu.
+
+## Shortcut nano dan terminal
+
+`M` di menu bawah nano artinya tombol Alt.
+
+```
+Alt+A            mulai blok, lalu geser pakai panah
+Ctrl+K           cut (tanpa blok: potong satu baris)
+Alt+6            copy
+Ctrl+U           paste
+Alt+\  Alt+/     ke paling atas, ke paling bawah
+Alt+U  Alt+E     undo, redo
+Ctrl+Z           BUKAN undo: nano dihentikan sementara, balik ke terminal. Kembali: fg
+Ctrl+O  Ctrl+X   simpan, keluar
+```
+
+Di terminal WSL (bukan di nano), tulisan hasil perintah cuma bisa disalin, tidak bisa di-cut:
+
+```
+Ctrl+Shift+C  Ctrl+Shift+V    salin, tempel (atau klik kanan)
+baris yang sedang diketik:    Ctrl+U potong ke awal, Ctrl+K potong ke akhir,
+                              Ctrl+W potong satu kata, Ctrl+Y tempel lagi
+                              (Ctrl+Y bukan isi clipboard Windows)
+```
+
+## sslmode=verify-full
+
+Sisa terakhir langkah 0. Sekolah libur, jadi waktunya aman.
+
+### Tujuannya
+
+Ada dua tingkat pengamanan sambungan aplikasi ke database:
+
+```
+enkripsi        isi percakapan diacak, orang di tengah jalan tidak bisa membaca
+                data santri atau password database
+cek identitas   aplikasi memeriksa sertifikat server (KTP digital dari lembaga
+                terpercaya) dan memastikan namanya cocok dengan alamat Neon
+```
+
+`require` menurut standar cuma tingkat pertama. Tanpa cek identitas, penyamar di tengah jalan bisa mengaku sebagai Neon, lalu aplikasi tetap mengirim password dan data ke dia. Serangannya namanya **man-in-the-middle**. `verify-full` melakukan dua-duanya.
+
+Ibaratnya kurir: `require` cuma menyegel paketnya, `verify-full` menyegel sekaligus mengecek KTP penerimanya.
+
+Selama ini library-nya (pg-connection-string, yang dipakai Prisma) diam-diam memperlakukan `require` seketat `verify-full`. Di versi besar berikutnya (pg v9), `require` kembali ke arti standarnya yang lebih longgar. Peringatan merah di log itu pemberitahuan soal perubahan itu. Dengan menulis `verify-full` secara jelas, TahfidzFlow tetap aman walaupun library-nya diperbarui.
+
+### Langkahnya
+
+DATABASE_URL di Vercel terkunci (sensitive, ikon gembok), jadi isinya tidak bisa diintip lalu diedit sedikit. Alamatnya diambil baru:
+
+```
+1. Neon Console, Connect, branch main, Connection pooling MENYALA, salin
+   (jangan ditempel ke chat, isinya password)
+2. tempel di Notepad, ganti sslmode=require jadi sslmode=verify-full
+   channel_binding=require dibiarkan
+3. Vercel, Settings, Environment Variables, DATABASE_URL, Edit, kosongkan, tempel, Save
+4. Deployments, deployment teratas, titik tiga, Redeploy, tunggu Ready
+5. buka TahfidzFlow, login, buka halaman data, lalu cek Logs
+```
+
+DATABASE_URL memang yang **lewat pooler**. Di Vercel, setiap guru membuka halaman, server kecil bisa menyala sendiri-sendiri dan masing-masing membuka sambungan. Tanpa pooler sambungannya cepat menumpuk sampai melebihi batas Neon. Ini kebalikan dari backup.sh: pg_dump harus direct, aplikasi web harus pooler.
+
+**Redeploy** artinya memasang ulang versi kode yang sama, supaya pengaturan yang baru diganti ikut terpakai. Ganti variabel tidak langsung berlaku tanpa redeploy. Kalau error, tombol batalnya Instant Rollback: tiap deployment menyimpan salinan variabelnya sendiri, jadi mundur ke deployment sebelumnya berarti kembali ke alamat lama.
+
+### Masih merah, ternyata salah lihat
+
+```
+percobaan pertama        lupa menyalakan Connection pooling, jadi diulang
+sesudah diulang          log tetap merah SECURITY WARNING sslmode
+cek kode                 grep DATABASE_URL dan sslmode di file .ts/.js/.prisma:
+                         web/src/lib/database-url.ts cuma meneruskan DATABASE_URL
+                         apa adanya, tidak menambah sslmode sendiri
+penyebab                 semua 15 peringatan dari link PREVIEW lama tanggal 17 Des
+                         (Environment Preview), bukan dari production
+```
+
+Tiap deployment di Vercel menyimpan salinan variabelnya sendiri **saat dibuat**. Preview 17 Des itu masih membawa alamat lama dengan `require`. Dan preview itu **tersambung ke database asli**, jadi apa pun yang diubah di sana ikut mengubah data guru. Mulai sekarang saya pakai link production saja.
+
+Kata saya sendiri: jadi yang tadi tuh pakai link preview, bukan link production. Makanya yang bukan production SSL mode-nya masih require.
+
+### Bukti di production
+
+```
+Function Invocations     semua halaman data 200, jam 19:46 sampai 19:47
+Runtime Logs             filter Production, 30 menit terakhir: KOSONG (jam 19:49)
+```
+
+Function Invocations cuma menampilkan status tiap halaman (200 = berhasil). Peringatan tadi pun muncul bersama status 200, jadi dari situ belum kelihatan. Yang membuktikan Runtime Logs, dan kosong itu justru kabar baiknya: puluhan halaman dibuka, tidak ada satu pun warning atau error.
+
+**verify-full sukses. Langkah 0 roadmap selesai**: backup otomatis, catatan bukti dampak, latihan rollback, sslmode=verify-full. Berikutnya langkah 1, JavaScript.
+
+Soal ragu-ragu saya: backup-nya sendiri tidak perlu diragukan, sudah terbukti jalan sendiri dan pernah dipulihkan. Yang masih goyah cuma menulis ulang skripnya dari ingatan, dan itu soal latihan.
+
+## Bonus: laptop mati otomatis tiap malam
+
+Pakai Task Scheduler juga, task "Matikan laptop":
+
+```
+Trigger          Daily, jam malam, Recur every 1 days
+                 Synchronize across time zones TIDAK dicentang
+                 (kalau dicentang jamnya dikunci ke UTC, bisa bergeser)
+Action           Start a program (Display a message sudah tidak jalan di Windows sekarang)
+                 Program: shutdown
+                 Arguments: /s /t 300 /c "Laptop mati 5 menit lagi"
+Conditions       AC power TIDAK dicentang
+```
+
+```
+/s        shutdown, matikan total
+/t 300    tunggu 300 detik (5 menit) dulu
+/c "..."  pesan peringatan di layar
+shutdown /a    membatalkan, kalau malam itu masih kerja
+```
+
+Backup jam 06.30 tetap aman: kalau laptop mati jam segitu, "run after missed" menjalankannya begitu laptop dinyalakan.
+
+## Kosakata
+
+```
+diff                     membandingkan dua file baris per baris
+pipeline                 perintah bersambung pakai |
+redeploy                 memasang ulang versi kode yang sama dengan pengaturan baru
+preview deployment       versi uji dari cabang lain, punya link sendiri
+production deployment    versi yang tayang ke guru
+snapshot                 salinan keadaan pada satu waktu (variabel tiap deployment)
+Function Invocations     daftar halaman yang dipanggil beserta statusnya
+Runtime Logs             tulisan dan peringatan yang keluar dari aplikasi saat jalan
+certificate              KTP digital server, dikeluarkan lembaga terpercaya
+man-in-the-middle        penyamar yang menyela di tengah sambungan
+verify-full              enkripsi plus cek sertifikat dan nama host
+suspend (Ctrl+Z)         menghentikan sementara program, kembali dengan fg
+abort (shutdown /a)      membatalkan
+```
+
+## Yang mau dicoba
+
+```
+diskusi roadmap langkah 1 (JavaScript)   Jumat 25 Des sesudah kuis dan pemanasan:
+                                         apa yang dipelajari, dari mana, praktiknya di mana
+kutip, $, flag sampai nempel             tiap kuis dan pemanasan, sampai benar beberapa kali
+murojaah backup.sh dari layar kosong     Sabtu 26 Des 05.20, cocokkan dengan diff
+ganti password admin                     di halaman Profil, simpan di Google Password Manager
+regex lawan wildcard                     kecil, sambil lalu waktu pakai grep (* di grep beda artinya)
+cek angka Compute Neon                   sebulan sekali
+unduh PDF sertifikat CS50P               sebelum 30 Juni 2027
+```
