@@ -25,7 +25,7 @@ A certificate here means I finished the course, not that I've mastered the topic
 | [JavaScript](certificates/mimo-javascript.jpg) | Mimo | 2026 |
 | [Python Logic and Flow](certificates/coddy-python-logic-and-flow.jpg) | Coddy | 2026 |
 | [Python Fundamentals](certificates/coddy-python-fundamentals.jpg) | Coddy | 2026 |
-| HTML Fundamentals ([course](certificates/coddy-html-fundamentals-course.jpg), [section](certificates/coddy-html-fundamentals-section.jpg)) | Coddy | 2026 |
+| [HTML Fundamentals](certificates/coddy-html-fundamentals-course.jpg) ([section](certificates/coddy-html-fundamentals-section.jpg)) | Coddy | 2026 |
 | [Introduction to CSS](certificates/coddy-introduction-to-css.jpg) | Coddy | 2026 |
 | [Modern JavaScript for Beginners](certificates/coddy-modern-javascript-for-beginners.jpg) | Coddy | 2026 |
 | [JavaScript Fundamentals](certificates/coddy-javascript-fundamentals.jpg) | Coddy | 2026 |
