@@ -4,7 +4,7 @@ Informatics student at Universitas Nusa Putra and a tahfidz (Qur'an memorization
 
 ## What I've built
 
-- **TahfidzFlow**: a tahfidz tracking app for teachers at SMPIT Al Husna. In daily use since July 2026 by 8 teachers for 253 active students, with 4,381 memorization records so far. Next.js, Prisma, PostgreSQL (Neon), Vercel. The code is private because it holds real school data.
+- **TahfidzFlow**: a tahfidz tracking app for teachers at SMPIT Al Husna. In daily use since July 2026 by 8 teachers for 253 active students, with 4,381 memorization records so far. Next.js, Prisma, PostgreSQL (Neon), Vercel. The code is private because it holds real school data. [Live app](https://tahfidz-tracker-sigma.vercel.app) (login page only, accounts are for the school's teachers)
 - **[ApotikKu](https://github.com/azkafarhanm/aplikasi-apotik)**: pharmacy web app (stock, sales, reports) built for my Software Engineering course group. Next.js and Supabase. [Live demo](https://apotikku.vercel.app)
 - **[Amanah Cash](https://github.com/azkafarhanm/amanah-cash)**: a small PWA for managing money that students entrust to their teacher. [Live demo](https://amanah-cash.vercel.app)
 - **ALEDOTCOM 2026**: the website for SMPIT Al Husna's student competition (November 2026), with a promo video and voice-over. Cloudflare Pages. [Live site](https://aledotcom.pages.dev)
