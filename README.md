@@ -19,11 +19,11 @@ A certificate here means I finished the course, not that I've mastered the topic
 
 | Course | Platform | Year |
 | :--- | :--- | :---: |
-| CS50's Introduction to Programming with Python | HarvardX (CS50) | 2026 |
-| SQL | Mimo | 2026 |
-| TypeScript | Mimo | 2026 |
-| JavaScript | Mimo | 2026 |
-| Python Logic and Flow | Coddy | 2026 |
+| [CS50's Introduction to Programming with Python](https://cs50.harvard.edu/certificates/d03cb96f-8865-4c2b-b538-5b456167d1bd) ([certificate](certificates/cs50p.jpg)) | HarvardX (CS50) | 2026 |
+| [SQL](certificates/mimo-sql.jpg) | Mimo | 2026 |
+| [TypeScript](certificates/mimo-typescript.jpg) | Mimo | 2026 |
+| [JavaScript](certificates/mimo-javascript.jpg) | Mimo | 2026 |
+| [Python Logic and Flow](certificates/coddy-python-logic-and-flow.jpg) | Coddy | 2026 |
 | [Python Fundamentals](certificates/coddy-python-fundamentals.jpg) | Coddy | 2026 |
 | HTML Fundamentals ([course](certificates/coddy-html-fundamentals-course.jpg), [section](certificates/coddy-html-fundamentals-section.jpg)) | Coddy | 2026 |
 | [Introduction to CSS](certificates/coddy-introduction-to-css.jpg) | Coddy | 2026 |
