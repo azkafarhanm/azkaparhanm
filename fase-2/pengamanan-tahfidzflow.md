@@ -2140,3 +2140,7 @@ regex lawan wildcard                     kecil, sambil lalu waktu pakai grep (* 
 cek angka Compute Neon                   sebulan sekali
 unduh PDF sertifikat CS50P               sebelum 30 Juni 2027
 ```
+
+# Hari 12 - 25 Desember (Jumat)
+
+Pemanasan hari ini masih materi Hari 11 (pipeline, pooler lawan direct, preview, xargs tanpa -r, ls dengan bintang). Catatannya ditulis di [`javascript.md`](javascript.md), Hari 12, karena sesi ini terutama memulai langkah 1 JavaScript.
