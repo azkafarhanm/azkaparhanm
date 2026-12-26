@@ -110,26 +110,33 @@ Soal yang salah muncul lagi di dua kuis berikutnya dengan bentuk berbeda.
 
 ## Posisi terakhir
 
-Diperbarui setiap tutup sesi. Terakhir: 25 Desember 2026, sesudah Hari 12.
+Diperbarui setiap tutup sesi. Terakhir: 26 Desember 2026, sesudah Hari 13.
 
 ```
-kuis terakhir         #44, 16/18, salah nomor:
-                      3  break SEJAJAR if di dalam for -> dibaca tiap putaran, loop berhenti di
-                         putaran pertama, tidak tercetak apa-apa (percobaan: cuma "cek Ali")
-                      15 type hints tidak diperiksa Python saat jalan: dobel("3") dengan n: int
-                         -> "33" ("3" * 2 = "33", 3 * 2 = 6; yang menangkap cuma mypy)
-                      ulangan BENAR: isnumeric " 15 " lawan int, print tanpa return (selesai),
-                      titik di regex (selesai), semua kutip/$/$( )/2>&1/tail/set -u/diff
-                      kosakata 3 soal benar (from the get-go, rule of thumb, abort)
-kuis berikutnya       #45, giliran Week 0 dan Week 5
-                      komposisi baru: ~10 fase 2 + ~4 CS50P, TANPA kosakata
-kuis kosakata         yang pertama Sabtu 26 Des, sesudah kuis utama: 10 kata yang jatuh tempo
-                      26 Des di kosakata.md (bagian Jadwal), hasilnya diperbarui saat tutup sesi
-wajib diulang         dari #44, di #45 dan #46, bentuk berbeda:
+kuis terakhir         #45, 12/16, salah nomor:
+                      2  type hints: def dobel(n: str), dobel(4) -> 8 (n: str cuma catatan,
+                         tidak dicek; ini salah kedua kali sesudah #44 no.15)
+                      6  echo $"TANGGAL" -> keluar tulisan TANGGAL ($ menempel ke kutip,
+                         bukan ke nama). Yang benar "$TANGGAL"
+                      11 >> membuat file log SENDIRI kalau belum ada; yang tidak dibuat
+                         otomatis cuma foldernya (makanya mkdir -p)
+                      14 Week 0: print("a", "b", sep="-", end="!"); print("c") -> a-b!c
+                      ulangan BENAR: break (ulangan pertama dari #44), isnumeric "-5" (SELESAI)
+                      benar juga: kutip satu date, bintang di dalam kutip, --, pooler Vercel,
+                      deployment menyalin variabel, run after missed, verify-full, README
+                      profil, pytest.raises
+kuis berikutnya       #46, giliran Week 1 dan Week 6
+                      komposisi: ~10 fase 2 + ~4 CS50P, tanpa kosakata
+kuis kosakata         Minggu 27 Des, sesudah kuis utama. Jatuh tempo 27 Des ada 12 kata
+                      (off by one dan workspace dulu), jadi 2 yang paling akhir pindah ke 28 Des.
+                      Hasil 26 Des: 9/10, off by one salah (kembali ke besok)
+wajib diulang         dari #45, di #46 dan #47, bentuk berbeda:
+                      type hints cuma catatan (salah dua kali, beri bentuk baru)
+                      $"VAR" lawan "$VAR"
+                      >> membuat file sendiri, folder tidak
+                      sep dan end di print (Week 0)
+                      dari #44, terakhir kali di #46:
                       break sejajar if lawan break di dalam if
-                      type hints cuma catatan, tidak dicek saat program jalan
-                      dari #43, terakhir kali di #45:
-                      isnumeric lawan int ("-5", " 5 ")
                       permintaan Azka, di SETIAP kuis/pemanasan/latihan sampai nempel:
                       kutip dua (hidup: $VAR, $(cmd)) lawan kutip satu (beku: date '+%Y ...')
                       lawan tanpa kutip (pola *-pooler*, tahfidzflow-*.dump)
@@ -137,30 +144,30 @@ wajib diulang         dari #44, di #45 dan #46, bentuk berbeda:
                       arti flag: set -e -u, pg_dump -Fc -d -f, ls -lh, ls -1r, tail -n +8,
                       xargs -r, rm -v, rm -f, --, mkdir -p
                       2>&1 bukan 2&>1 (exec: 2: not found, exit 127)
-pemanasan berikutnya  materi Hari 12:
-                      JavaScript jalan di dua tempat (browser dan node), kenapa alert dan
-                      prompt tidak ada di node, arti "environment-specific"
-                      kenapa repo publik berbahaya untuk TahfidzFlow (SELURUH riwayat commit
-                      terbuka, file yang dihapus tetap bisa dibaca)
-                      kenapa di laptop saya TahfidzFlow langsung masuk admin (cookie sesi)
-                      ulangan Hari 11 yang masih keliru di pemanasan 25 Des:
-                      angka pipeline = perintah TERAKHIR, akibatnya log harus dibaca
-                      DATABASE_URL lewat pooler: di Vercel banyak server kecil, masing-masing
-                      buka sambungan, tanpa pooler melewati batas Neon
-                      xargs tanpa -r: missing operand -> 123 -> set -e -> tanpa "selesai";
-                      guna rm -f di .tmp sisa
-                      ls -lh "$FOLDER"/tahfidzflow-*.dump (bukan "$FILE")
-                      preview: variabel disalin SAAT deployment dibuat
-                      belum sempat ditanya: run after missed = TERLEWAT, >> membuat file log
-                      sendiri, tujuan verify-full
+pemanasan berikutnya  materi Hari 13:
+                      repo publik membuka SELURUH riwayat: git show HEAD~1:.env (HEAD, ~1),
+                      kenapa password harus diganti, bukan cuma filenya dihapus
+                      VS Code "dua alam": jendela di Windows (D:\...) lawan di WSL (~/...),
+                      cara masuk WSL (code . dari Ubuntu, atau tombol >< Connect to WSL),
+                      kenapa JavaScript di WSL (node cuma ada di WSL), extension dipasang terpisah
+                      workspace dan file .code-workspace
+                      kenapa D:\backup-tahfidzflow tidak boleh dipindah (backup.sh 06.30)
+                      ulangan yang masih keliru 26 Des:
+                      xargs tanpa -r: missing operand -> 123 -> set -e -> dump JADI tapi tanpa
+                      "selesai"; -r membuat rm TIDAK jalan saat kosong, skripnya yang lanjut
+                      environment-specific = khusus satu tempat jalan (bukan "sesedikit mungkin")
+                      belum sempat ditanya: ls -lh "$FOLDER"/tahfidzflow-*.dump, guna rm -f di
+                      .tmp sisa
 posisi roadmap        langkah 1 JavaScript dan cara kerja web SEDANG JALAN (mulai 25 Des):
                       javascript.info Part 1, aturan di bagian Cara belajar JavaScript
-lanjut dari           bab 2.1 sampai 2.4 (Hello world, Code structure, "use strict",
-                      Variables) beserta latihannya. Yang sudah dibaca baru pengantar tutorialnya.
-                      Percobaan variabel.js di ~/belajar-js belum dijalankan (tebak dulu).
+lanjut dari           buat dan buka ~/belajar-js di alam WSL (mkdir -p, cd, code .; pojok kiri
+                      bawah WSL: Ubuntu), file JS lama ada di D:\dev\latihan\js-parkir.
+                      Lalu bab 2.1 sampai 2.4 (Hello world, Code structure, "use strict",
+                      Variables) beserta latihannya, BELUM dibaca. Percobaan variabel.js belum
+                      dijalankan (tebak dulu; isinya di javascript.md Hari 12 dan 13).
                       Lalu cari const di web/src/lib/database-url.ts baris 2
-murojaah fase 2       yang pertama Sabtu 26 Des 05.20: backup.sh dari layar kosong di
-                      ~/latihan-backup, lalu diff dengan ~/scripts/backup.sh
-                      (Hari 11 yang terlupa cuma rm -f .tmp sisa)
+murojaah fase 2       26 Des 05.20: tidak ada laporan di sesi, belum tercatat. Tanyakan dulu
+                      apakah sudah dikerjakan; kalau belum, Sabtu 2 Jan 05.20: backup.sh dari
+                      layar kosong di ~/latihan-backup, lalu diff dengan ~/scripts/backup.sh
 murojaah CS50P        #15, Minggu 27 Des 05.20
 ```

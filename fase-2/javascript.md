@@ -229,3 +229,176 @@ regex lawan wildcard                     kecil, sambil lalu waktu pakai grep
 cek angka Compute Neon                   sebulan sekali
 unduh PDF sertifikat CS50P               sebelum 30 Juni 2027
 ```
+
+# Hari 13 - 26 Desember (Sabtu)
+
+Sekitar 2 jam. Pagi kuis #45, kuis kosakata pertama, pemanasan, dan percobaan riwayat git. Bab 2.1 sampai 2.4 belum sempat, karena siangnya dipakai merapikan VS Code di laptop (sisi Windows) lewat Claude di extension VS Code.
+
+## Kuis #45
+
+16 soal: 3 ulangan, 10 fase 2, 3 CS50P Week 0 dan Week 5. Hasilnya **12/16**.
+
+Ulangan yang **benar**: letak break (ulangan pertama dari #44), isnumeric dengan `"-5"` (jadwalnya **selesai**). Soal kutip satu di date, bintang di dalam kutip, arti `--`, pooler di Vercel, deployment menyalin variabel, run after missed, verify-full, README profil, dan pytest juga benar.
+
+```
+nomor 2     type hints, dobel(4) dengan n: str      SALAH (kedua kalinya, sesudah #44)
+nomor 6     echo $"TANGGAL"                         SALAH
+nomor 11    >> kalau file log belum ada             SALAH
+nomor 14    Week 0, print dengan sep dan end        SALAH
+```
+
+Koreksinya saya buktikan sendiri, tebak dulu baru jalankan:
+
+```
+python3 -c 'def dobel(n: str): return n * 2
+print(dobel(4))'                                            8
+T=2026; echo $"T"; echo "$T"                                T
+                                                            2026
+rm -f /tmp/coba.log; echo hai >> /tmp/coba.log; cat /tmp/coba.log
+                                                            hai
+python3 -c 'print("a", "b", sep="-", end="!"); print("c")'  a-b!c
+```
+
+| Nomor | Yang saya kira | Yang benar |
+|---|---|---|
+| 2 | ditolak karena bukan str | `n: str` cuma catatan, tidak dicek. 4 * 2 = 8 |
+| 6 | keluar 2026 | `$` menempel ke kutip, bukan ke nama, jadi keluar tulisan T. Yang benar `"$T"` |
+| 11 | error karena file belum ada | `>>` membuat file log sendiri. Yang tidak dibuat otomatis cuma foldernya, makanya ada `mkdir -p` |
+| 14 | a-b lalu c di baris baru | end mengganti enter jadi `!`, jadi print berikutnya menempel: `a-b!c` |
+
+Ibaratnya nomor 2: tulisan "juz 30" di sampul buku mutaba'ah tidak membuat santri otomatis hafal juz 30. Itu cuma label, isinya tetap apa yang disetor.
+
+## Kuis kosakata pertama
+
+Kuis kosakata yang dipisah dari kuis utama, 10 kata yang jatuh tempo hari ini. Hasilnya **9/10**. Yang salah cuma **off by one** (meleset satu angka), jadi kembali ke "besok". Sembilan lainnya naik satu langkah di [`kosakata.md`](kosakata.md).
+
+## Pemanasan (materi Hari 12)
+
+```
+1. JavaScript dua tempat, alert, environment-specific    setengah
+2. kenapa TahfidzFlow tetap private                      setengah, lalu paham lewat percobaan
+3. cookie sesi, cek pakai mode samar                     BENAR
+4. ls /tidak-ada | wc -l; echo $?                        BENAR (ulangan pipeline selesai)
+5. xargs tanpa -r                                        setengah, diulang lagi
+```
+
+**Nomor 1.** Browser dan server benar, alasan alert juga benar. Yang keliru arti *environment-specific*. Saya baca "lingkungan yang sesedikit mungkin". Yang benar: hal yang **cuma berlaku di satu tempat jalan**, misalnya alert yang cuma ada di browser. "Sesedikit mungkin" itu dari kata *a minimum*: tutorialnya membuat hal seperti itu sesedikit mungkin.
+
+**Nomor 4.** Hasilnya 0, karena angka pipeline diambil dari perintah terakhir (wc). Kegagalan ls tersembunyi. Akibatnya angka 0 belum tentu aman, log backup tetap harus dibaca.
+
+**Nomor 5.** Missing operand lalu 123 sudah benar. Dua hal yang saya keliru:
+
+```
+yang saya bilang                        yang benar
+backup-nya nggak jalan                  dump-nya JADI, yang hilang cuma baris "selesai" di log
+                                        (set -e yang menghentikan skrip sesudah 123)
+-r supaya walaupun kosong tetap jalan   kebalikannya: -r membuat rm TIDAK dijalankan kalau
+                                        daftarnya kosong, jadi SKRIPNYA yang tetap jalan sampai "selesai"
+```
+
+## Riwayat git: file yang dihapus tetap terbaca
+
+Pemanasan nomor 2 saya jawab "karena isinya data asli sekolah". Itu benar, tapi kurang satu hal: repo publik membuka **seluruh riwayat commit**. Saya buktikan di folder percobaan (password-nya palsu):
+
+```
+rm -rf /tmp/coba-git && mkdir /tmp/coba-git && cd /tmp/coba-git && git init -q
+echo "password=rahasia123" > .env
+git add .env && git -c user.name=coba -c user.email=coba@coba commit -qm "tambah env"
+git rm -q .env && git -c user.name=coba -c user.email=coba@coba commit -qm "hapus env"
+ls -a
+git show HEAD~1:.env
+```
+
+Hasilnya:
+
+```
+.  ..  .git                 .env sudah tidak ada di folder
+password=rahasia123         tapi isinya keluar lagi dari riwayat
+```
+
+Ibaratnya buku mutaba'ah yang ditulis pakai pulpen. Setiap commit itu satu halaman baru, dan halaman lama tidak pernah dirobek.
+
+| Baris | Artinya |
+|---|---|
+| `git init -q` | membuat buku riwayat baru (folder .git). `-q` artinya diam, tanpa pesan |
+| `echo ... > .env` | membuat file .env berisi password palsu |
+| `git add` lalu `commit` | halaman 1: ada .env dengan password itu. `-c user.name=...` cuma nama penulis sementara supaya git tidak menolak |
+| `git rm` lalu `commit` | halaman 2: .env dihapus. Halaman 1 tetap ada |
+| `ls -a` | isi folder sekarang: .env tidak ada, tinggal .git |
+| `git show HEAD~1:.env` | HEAD = halaman terbaru, `~1` = mundur satu halaman. Tampilkan .env seperti di halaman 1 |
+
+Pelajarannya untuk TahfidzFlow: kalau rahasia pernah ter-commit di repo publik, menghapus filenya saja **tidak cukup**, password-nya harus diganti. Itu sebabnya kemarin password admin TahfidzFlow saya ganti.
+
+## Merapikan VS Code (sisi Windows)
+
+Workspace VS Code saya kelihatan berantakan, jadi dirapikan lewat Claude di extension VS Code. Claude Duet bisa mengirim pesan ke sesi itu sesudah saya ketik `/remote-control` di sesi extension-nya (laptop dan VS Code harus tetap menyala).
+
+Penyebab berantakannya:
+
+```
+Untitled (Workspace)    workspace belum disimpan jadi file .code-workspace
+folder azkaparhanm      salinan repo profil dengan nama lama (P), username saya azkafarhanm (F)
+file lepas              data.js, halo.js, main.js, student.py, students.csv dan lain-lain
+                        bercampur di akar D:\azkacoding, sejajar dengan folder proyek
+Antigravity 1,22 GB     salinan installer lama (April 2026) ikut di D:\azkacoding,
+                        padahal yang terpasang ada di C: (Juli 2026)
+```
+
+Susunan barunya:
+
+```
+D:\dev                  kode: tahfidz-tracker, aurum-motors, aledotcom, kuliah, latihan
+D:\dev\workspaces       satu file .code-workspace per kelompok (tahfidz-tracker, kuliah,
+                        aledotcom, latihan)
+D:\dev\latihan\js-parkir  file JS lepas diparkir dulu sampai ~/belajar-js di WSL dibuat
+D:\arsip                dokumen kuliah, installer lama, file workspace lama
+D:\backup-tahfidzflow   TIDAK dipindah, karena backup.sh jam 06.30 menulis ke situ
+Amanah Cash             semuanya di WSL ~/projects/amanah-cash, bukan di Windows
+```
+
+Hampir terlewat: rencana awalnya ikut memindahkan `D:\backup-tahfidzflow`. Kalau jadi, backup otomatis besok pagi bisa gagal karena skripnya menulis ke `/mnt/d/backup-tahfidzflow`. Langkah itu dicoret.
+
+Istilah baru:
+
+| Istilah | Artinya |
+|---|---|
+| workspace | kumpulan folder yang sedang dibuka di panel Explorer kiri |
+| `.code-workspace` | file yang menyimpan susunan workspace, dibuka lewat File > Open Workspace from File |
+| dua alam | VS Code tetap satu aplikasi, bedanya jendela itu "berdiri" di Windows (D:\...) atau di dalam Linux WSL (~/...) |
+| `code .` | dari terminal Ubuntu, membuka VS Code di alam WSL. Pojok kiri bawah tertulis **WSL: Ubuntu**, terminalnya otomatis Linux |
+| tombol `><` biru | cara lain tanpa terminal: Connect to WSL, lalu File > Open Folder |
+| extension di WSL | dipasang terpisah. Extension yang ada di Windows kadang perlu "Install in WSL" |
+
+Untuk belajar JavaScript, workspace-nya di WSL (`~/belajar-js`), karena node v24 cuma terpasang di WSL, bukan di Windows. Alam WSL sendiri sudah rapi: projects, scripts, latihan-backup, amanah-cash-backups, shotbox.
+
+Sisa yang harus saya kerjakan sendiri: hapus `D:\amanah-cash` (isinya sudah disalin ke WSL) dan `D:\azkacoding` (sudah kosong) lewat File Explorer, buka workspace baru di VS Code, arahkan keempat repo di GitHub Desktop ke lokasi barunya. Folder Antigravity di arsip boleh dihapus kalau beberapa minggu jalan normal.
+
+## Kosakata
+
+```
+workspace                kumpulan folder yang dibuka di VS Code  Untitled (Workspace)
+```
+
+Sudah masuk `kosakata.md`, muncul di kuis kosakata besok bersama off by one.
+
+## Yang mau dicoba
+
+```
+buka ~/belajar-js di alam WSL            mkdir -p ~/belajar-js, cd ke situ, code . (pojok kiri bawah
+                                         harus WSL: Ubuntu). File JS di D:\dev\latihan\js-parkir boleh
+                                         dipindah ke sana
+bab 2.1 sampai 2.4 javascript.info       Hello world, Code structure, "use strict", Variables,
+                                         plus latihannya. Belum dibaca sama sekali
+variabel.js                              tebak dulu sebelum node variabel.js: apa yang tercetak,
+                                         dan apakah "sampai sini?" ikut muncul sesudah juz = 29
+const di TahfidzFlow                     web/src/lib/database-url.ts baris 2, cukup dibaca
+sisa rapikan Windows                     hapus D:\amanah-cash dan D:\azkacoding sendiri, buka workspace
+                                         baru, arahkan GitHub Desktop ke lokasi baru
+murojaah fase 2 pertama                  belum ada laporan 26 Des; backup.sh dari layar kosong di
+                                         ~/latihan-backup, lalu diff dengan ~/scripts/backup.sh
+kutip, $, flag sampai nempel             tiap kuis dan pemanasan
+MDN "How the web works"                  usulan: sesudah bagian 2 selesai, sebelum bagian 4
+regex lawan wildcard                     kecil, sambil lalu waktu pakai grep
+cek angka Compute Neon                   sebulan sekali
+unduh PDF sertifikat CS50P               sebelum 30 Juni 2027
+```

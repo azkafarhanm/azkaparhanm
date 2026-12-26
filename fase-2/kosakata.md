@@ -60,22 +60,15 @@ thematic                 berdasarkan tema atau topik tertentu   thematic article
 concentrate              memusatkan perhatian, fokus            we concentrate on the language itself
 environment-specific     khusus satu tempat jalan (browser      a minimum of environment-specific notes
                          atau node)                             (javascript.info, pengantar)
+workspace                kumpulan folder yang dibuka di VS Code  Untitled (Workspace) (VS Code, Hari 13)
 ```
 
 ## Jadwal
 
 ```
 kata                     terakhir    berikutnya   langkah
-thematic                 25 Des      26 Des       besok
-concentrate              25 Des      26 Des       besok
-environment-specific     25 Des      26 Des       besok
-off by one               23 Des      26 Des       3 hari
-too restrictive          23 Des      26 Des       3 hari
-append                   23 Des      26 Des       3 hari
-verbose (-v)             17 Des      26 Des       3 hari
-snapshot                 17 Des      26 Des       3 hari
-rollback                 17 Des      26 Des       3 hari
-promote                  17 Des      26 Des       3 hari
+off by one               26 Des      27 Des       besok
+workspace                26 Des      27 Des       besok
 sensitive                17 Des      27 Des       3 hari
 absolute path            17 Des      27 Des       3 hari
 wildcard (*)             17 Des      27 Des       3 hari
@@ -96,10 +89,21 @@ usage                    20 Des      28 Des       3 hari
 from the get-go          25 Des      28 Des       3 hari
 rule of thumb            25 Des      28 Des       3 hari
 abort                    25 Des      28 Des       3 hari
+thematic                 26 Des      29 Des       3 hari
+concentrate              26 Des      29 Des       3 hari
+environment-specific     26 Des      29 Des       3 hari
 stipulate                21 Des      29 Des       3 hari
 traceback                21 Des      29 Des       3 hari
 in spirit                22 Des      29 Des       3 hari
 eventually               22 Des      29 Des       3 hari
+too restrictive          26 Des      2 Jan        7 hari
+append                   26 Des      2 Jan        7 hari
+verbose (-v)             26 Des      2 Jan        7 hari
+snapshot                 26 Des      2 Jan        7 hari
+rollback                 26 Des      2 Jan        7 hari
+promote                  26 Des      2 Jan        7 hari
 ```
+
+Kuis kosakata 26 Des: 9/10, off by one salah lalu kembali ke "besok".
 
 Catatan riwayat: operand salah di #41 lalu benar di #43, lulled salah di #39 lalu benar di #40 dan #41, source salah di #38 lalu benar di #40. Ketiganya sekarang benar terakhir kali, jadi ikut langkah "3 hari".
